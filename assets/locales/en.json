@@ -634,6 +634,7 @@
   "Password": "Password",
   "Password * (at least 8 characters)": "Password * (at least 8 characters)",
   "Password (at least 6 characters)": "Password (at least 6 characters)",
+  "Remember personnel code": "Remember personnel code",
   "Remember password": "Remember password",
   "Login": "Login",
   "Forgot your password?   Password recovery": "Forgot your password?   Password recovery",
@@ -1769,5 +1770,12 @@
   "Awaiting Deployment": "Awaiting Deployment",
   "No prior service record": "No prior service record",
   "Completion of service": "Completion of service",
-  "Currently studying": "Currently studying"
+  "Currently studying": "Currently studying",
+  "order_payment_cash": "Cash",
+  "order_payment_card_to_card": "Card transfer",
+  "order_payment_sheba": "Sheba transfer",
+  "order_payment_bank_transfer": "Bank transfer",
+  "order_payment_in_app": "Loop in-app payment",
+  "order_payment_unpaid": "Unpaid",
+  "order_payment_remaining": "Remaining"
 }

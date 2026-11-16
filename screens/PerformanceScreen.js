@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -22,6 +23,7 @@ import { getTransactions } from '../services/Api';
 import { formatDate, showAlert } from '../helpers/Common';
 import { createStyles } from '../styles/NewStyles';
 export default function PerformanceScreen({ navigation }) {
+  useRealtimeRefresh(["wallet", "orders"], () => fetchTransactions(true));
   const { t, i18n } = useTranslation();
   const NewStyles = useMemo(
     () => createStyles(i18n.language),

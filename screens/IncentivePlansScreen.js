@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -16,12 +17,14 @@ import { createStyles } from '../styles/NewStyles';
 import ScreenHeaders from '../components/ScreenHeaders';
 import NewStyles from '../styles/NewStyles';
 import { themeColor0, themeColor2, themeColor8, themeColor4, themeColor10, themeColor7, themeColor6, themeColor11 } from '../theme/Color';
-import { getIncentivePlans } from '../services/Api';
+import { getIncentivePlans, redeemIncentivePlan } from '../services/Api';
 import { formatDate, formatDateTime, showAlert } from '../helpers/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function IncentivePlansScreen({ navigation }) {
   const [plans, setPlans] = useState([]);
+  const [busyId,setBusyId] = useState(null);
+  const [category,setCategory] = useState('all');
   const [statistics, setStatistics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -58,6 +61,18 @@ export default function IncentivePlansScreen({ navigation }) {
     }, [])
   );
 
+  useRealtimeRefresh(['catalog','wallet'], () => fetchPlans(true));
+  const redeem = async (item) => {
+    if (busyId !== null) return;
+    setBusyId(item.id);
+    try {
+      const response=await redeemIncentivePlan(item.id);
+      if (!response.success) throw new Error(response.message || 'ثبت درخواست انجام نشد.');
+      showAlert('طرح تشویقی', response.message || 'درخواست ثبت شد.');
+      await fetchPlans(true);
+    } catch (error) { showAlert('خطا',error.response?.data?.message || error.message); }
+    finally { setBusyId(null); }
+  };
   const onRefresh = () => {
     setRefreshing(true);
     fetchPlans(true);
@@ -94,7 +109,15 @@ export default function IncentivePlansScreen({ navigation }) {
         <Text style={[NewStyles.text10, styles.planId]}>#{item.id}</Text>
       </View>
 
+      <Text style={[NewStyles.text, styles.planDescription]}>{item.benefit_label}</Text>
       <Text style={[NewStyles.text, styles.planDescription]}>{item.description}</Text>
+      {!!item.amount && <Text style={NewStyles.text}>{Number(item.amount).toLocaleString('fa-IR')} تومان</Text>}
+      {!!item.benefit_location && <Text style={NewStyles.text}>{item.benefit_location}</Text>}
+      {!!item.benefit_code && <Text selectable style={NewStyles.text}>کد استفاده / حواله: {item.benefit_code}</Text>}
+      {!!item.requested_at && !item.redeemed_at && <Text style={NewStyles.text}>درخواست ثبت شده؛ در انتظار تأیید مدیریت</Text>}
+      {item.can_request && <TouchableOpacity accessibilityRole="button" disabled={busyId !== null} onPress={()=>redeem(item)} style={styles.prizeBoxButton}>
+        <Text style={styles.prizeBoxText}>{busyId === item.id ? 'در حال ثبت…' : ['wallet','allowance','reward'].includes(item.benefit_type) ? 'دریافت در کیف پول' : 'ثبت درخواست استفاده'}</Text>
+      </TouchableOpacity>}
 
       <View style={styles.planFooter}>
         <View style={styles.dateInfo}>
@@ -118,11 +141,14 @@ export default function IncentivePlansScreen({ navigation }) {
   // رندر هدر با آمار
   const renderHeader = () => (
     <View style={styles.headerContainer}>
-      {/* جعبه جوایز */}
-      <TouchableOpacity style={styles.prizeBoxButton}>
-        <Ionicons name="gift" size={28} color="#fff" />
-        <Text style={[NewStyles.text, styles.prizeBoxText]}>{t('Prize Box')}</Text>
-      </TouchableOpacity>
+      <Text style={NewStyles.text}>طرح‌های تشویقی و سوابق استفاده</Text>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12}}>
+        {Object.entries({all:'همه',wallet:'کیف پول',allowance:'کمک هزینه',reward:'پاداش',purchase_discount:'تخفیف خرید',company_item:'اقلام شرکت'}).map(([key,label])=>(
+          <TouchableOpacity key={key} accessibilityRole="button" accessibilityState={{selected:category===key}} onPress={()=>setCategory(key)} style={{padding:8,borderRadius:8,borderWidth:1,borderColor:category===key?'#d9a940':'#7a8799'}}>
+            <Text style={NewStyles.text}>{label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
     </View>
   );
 
@@ -165,7 +191,7 @@ export default function IncentivePlansScreen({ navigation }) {
       />
 
       <FlatList
-        data={plans}
+        data={category==='all' ? plans : plans.filter(p=>p.benefit_type===category)}
         renderItem={renderPlanItem}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={renderHeader}

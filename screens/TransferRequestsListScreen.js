@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -22,6 +23,7 @@ import { formatDateTime, langIsRTL, showAlert } from '../helpers/Common';
 import { useTranslation } from 'react-i18next';
 import { createStyles } from '../styles/NewStyles';
 export default function TransferRequestsListScreen({ navigation }) {
+  useRealtimeRefresh(["requests"], () => fetchRequests(true));
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

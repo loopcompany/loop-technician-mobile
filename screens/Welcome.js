@@ -13,10 +13,10 @@ import NewStyles from "../styles/NewStyles";
 import { themeColor0, themeColor10 } from "../theme/Color";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDispatch, useSelector } from 'react-redux';
-import { setToken } from '../slices/authSlice';
+import { removeToken, setToken } from '../slices/authSlice';
 import { validateToken } from '../services/Api';
 import { fetchContacts } from "../slices/contactSlice";
-import { fetchUser } from "../slices/userSlice";
+import { emptyUser, fetchUser } from "../slices/userSlice";
 import { useTranslation } from "react-i18next";
 import { fetchPdfDocs } from "../slices/pdfDocumentSlice";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -53,6 +53,7 @@ export default function Welcome({ navigation }) {
 
   async function checkAutoLogin() {
     try {
+      await AsyncStorage.removeItem('savedPassword');
       const userToken = await AsyncStorage.getItem('userToken');
       if (userToken) {
         const result = await validateToken();
@@ -65,16 +66,13 @@ export default function Welcome({ navigation }) {
           // setTimeout(() => {
           //   navigation.replace('FolderScreen');
           // }, 1500);
-        } else {
-          await AsyncStorage.removeItem('userToken');
-
+        } else if (result.status === 401) {
+          dispatch(removeToken());
+          dispatch(emptyUser());
         }
-      } else {
       }
     } catch (error) {
-      await AsyncStorage.removeItem('userToken');
-      await AsyncStorage.removeItem('savedReferralCode');
-      await AsyncStorage.removeItem('savedPassword');
+      console.warn('Unable to restore technician session:', error?.message);
     }
   }
   const navigateToMainApp = () => {

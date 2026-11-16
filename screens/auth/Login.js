@@ -35,7 +35,7 @@ export default function Login() {
   const [referralCode, setReferralCode] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberPassword, setRememberPassword] = useState(false);
+  const [rememberPersonnelCode, setRememberPersonnelCode] = useState(false);
   const [captcha, setCaptcha] = useState('');
   const [captchaMeta, setCaptchaMeta] = useState([]);
   const [noiseMeta, setNoiseMeta] = useState([]);
@@ -51,14 +51,11 @@ export default function Login() {
   async function loadSavedCredentials() {
     console.log('📂 بارگذاری اطلاعات ذخیره شده...');
     try {
+      await AsyncStorage.removeItem('savedPassword');
       const savedReferralCode = await AsyncStorage.getItem('savedReferralCode');
-      const savedPassword = await AsyncStorage.getItem('savedPassword');
-      console.log('کد پرسنلی ذخیره شده:', savedReferralCode || 'ندارد');
-      if (savedReferralCode && savedPassword) {
+      if (savedReferralCode) {
         setReferralCode(savedReferralCode);
-        setPassword(savedPassword);
-        setRememberPassword(true);
-        console.log('✅ اطلاعات بارگذاری شد');
+        setRememberPersonnelCode(true);
       }
     } catch (error) {
       console.log('❌ خطا در بارگذاری اطلاعات:', error);
@@ -166,13 +163,11 @@ export default function Login() {
         dispatch(setToken(result.data.token));
         dispatch(fetchUser(result.data.token));
 
-        // Save credentials if remember me is checked
-        if (rememberPassword) {
+        // Remember only the personnel code.
+        if (rememberPersonnelCode) {
           await AsyncStorage.setItem('savedReferralCode', referralCode.trim());
-          await AsyncStorage.setItem('savedPassword', password.trim());
         } else {
           await AsyncStorage.removeItem('savedReferralCode');
-          await AsyncStorage.removeItem('savedPassword');
         }
 
         showToastOrAlert(t("Success"), result.message || t("Login was successful"));
@@ -301,12 +296,12 @@ export default function Login() {
                   </View>
                   <TouchableOpacity
                     style={styles.checkboxContainer}
-                    onPress={() => setRememberPassword(!rememberPassword)}
+                    onPress={() => setRememberPersonnelCode(!rememberPersonnelCode)}
                     disabled={isLoading}
                   >
-                    <Text style={styles.checkboxText}>{t("Remember password")}</Text>
-                    <View style={[styles.checkbox, rememberPassword && styles.checkboxChecked]}>
-                      {rememberPassword && (
+                    <Text style={styles.checkboxText}>{t("Remember personnel code")}</Text>
+                    <View style={[styles.checkbox, rememberPersonnelCode && styles.checkboxChecked]}>
+                      {rememberPersonnelCode && (
                         <Ionicons name="checkmark" size={14} color="white" />
                       )}
                     </View>

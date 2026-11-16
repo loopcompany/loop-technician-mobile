@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { View, StyleSheet, Image, ImageBackground, ScrollView, Platform, Text, TouchableOpacity, } from "react-native";
 import { useFooter } from "../contexts/FooterProvider";
@@ -8,7 +9,7 @@ import { formatPrice, handleError, showToastOrAlert } from './../helpers/Common'
 import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from '@react-navigation/native';
-import { getTechnicianOrders, getUnreadTicketsCount } from '../services/Api';
+import { getPendingAssignmentCount, getUnreadTicketsCount } from '../services/Api';
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { themeColor0, themeColor11, themeColor4 } from "../theme/Color";
@@ -30,39 +31,27 @@ export default function FolderScreen({ navigation }) {
   const userToken = useSelector((state) => state.auth.token);
   const [unreadTicketCounts, setUnreadTicketCounts] = useState(0)
   const [loading, setLoading] = useState(true)
-  const computeUnseenFromOrders = (orders = []) => {
-    if (!Array.isArray(orders)) return 0;
-    const activeOrders = orders.filter(o => {
-      if (o == null) return false;
-      const status = typeof o.status === 'string' ? parseInt(o.status) : o.status;
-      const isActive = status === 0 || status === 1;
-      return isActive;
-    });
-    return activeOrders.length;
-  }
+  const dispatch = useDispatch();
 
-  const fetchUnseenCount = async () => {
-    try {
-      const result = await getTechnicianOrders(null, 1, 100);
-      if (result?.success) {
-        const orders = result.data.orders || result.data || [];
-        const count = computeUnseenFromOrders(orders);
-        setUnseenCount(count);
-      } else {
-      }
-    } catch (err) {
-    }
-  }
-  const dispatch = useDispatch()
+  const refreshCounts = async () => {
+    if (!userToken) return;
+    const result = await getPendingAssignmentCount();
+    if (result.success) setUnseenCount(result.data?.count ?? 0);
+    const tickets = await getUnreadTicketsCount(userToken);
+    if (tickets.success) setUnreadTicketCounts(tickets.data?.unread_count ?? 0);
+  };
+  useRealtimeRefresh(['orders', 'support', 'support-counts'], refreshCounts);
 
   useFocusEffect(
     useCallback(() => {
-      fetchUnseenCount();
-      if (userToken) {
-
-        dispatch(fetchUser(userToken))
+      if (!userToken) {
+        setUnseenCount(0);
+        return;
       }
-    }, [])
+
+      dispatch(fetchUser(userToken));
+      refreshCounts();
+    }, [dispatch, userToken])
   );
 
   const folders = [

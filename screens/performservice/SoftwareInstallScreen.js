@@ -1,15 +1,16 @@
+import { OrderTextInput as TextInput, OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
 // SoftwareInstallScreen.js
 
 import React from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   ScrollView,
   Image,
   ImageBackground,
-  TextInput,
+
   SafeAreaView,
   FlatList,
 } from "react-native";

@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     View,
@@ -21,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { createStyles } from '../styles/NewStyles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 export default function RequestsListScreen({ navigation }) {
+  useRealtimeRefresh(["requests"], () => fetchRequests());
     const [requests, setRequests] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);

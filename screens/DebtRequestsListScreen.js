@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
@@ -21,6 +22,7 @@ import { formatDate, formatPrice, langIsRTL, showAlert } from '../helpers/Common
 import { useTranslation } from 'react-i18next';
 import { createStyles } from '../styles/NewStyles';
 export default function DebtRequestsListScreen({ navigation }) {
+  useRealtimeRefresh(["orders", "wallet", "requests"], () => fetchRequests());
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

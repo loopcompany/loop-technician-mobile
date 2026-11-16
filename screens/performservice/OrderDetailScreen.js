@@ -1,3 +1,6 @@
+import { OrderReadOnlyContext } from '../../contexts/OrderReadOnlyContext';
+import { OrderTextInput as TextInput, OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -7,8 +10,8 @@ import {
   RefreshControl,
   SectionList,
   ActivityIndicator,
-  TextInput,
-  TouchableOpacity,
+
+
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -22,7 +25,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ScreenHeaders from '../../components/ScreenHeaders';
 import { themeColor0, themeColor3, themeColor4, themeColor5, themeColor6, themeColor7 } from '../../theme/Color';
-import { getTechnicianOrderById, submitTechnicianDescription, setOffToOrder, arriveToOrder, createOrderReport, updateOrderReport, getOrderReport, getOrderReportByOrderId, sendOrderToLoop, updateLoopInfo, startRepair, createDeliveryReport, updateDeliveryReport, getDeliveryReportByOrderId, verifyDeliveryReportWithCode, resendDeliveryReportCode, endOrder, getTechnicianChatMessages, cancelOrderByTechnician, submitEmergencyHelp, submitTechnicianOpinion, doneInPlace } from '../../services/Api';
+import { getTechnicianOrderById, submitTechnicianDescription, setOffToOrder, arriveToOrder, createOrderReport, updateOrderReport, getOrderReport, getOrderReportByOrderId, sendOrderToLoop, updateLoopInfo, startRepair, createDeliveryReport, updateDeliveryReport, getDeliveryReportByOrderId, verifyDeliveryReportWithCode, resendDeliveryReportCode, endOrder, getTechnicianChatMessages, sendTicketMessage, submitEmergencyHelp, submitTechnicianOpinion, doneInPlace } from '../../services/Api';
 import { showToastOrAlert, formatDate, formatDateTime, formatPrice, showAlert, langIsRTL, handleError } from '../../helpers/Common';
 import AccordionHeader from '../../components/AccordionHeader';
 import DetailConponent from './DetailConponent';
@@ -316,13 +319,21 @@ export default function OrderDetailScreen({ route, navigation }) {
     }, [orderId])
   );
 
+  useRealtimeRefresh(['orders', 'wallet'], async () => {
+    if (!orderId) return;
+    const result = await getTechnicianOrderById(orderId);
+    if (result.success && result.data) {
+      setData((previous) => String(previous?.id) === String(orderId) ? result.data : previous);
+      await Promise.all([loadProductReport(true), loadDeliveryReport(true)]);
+    }
+  });
+  useRealtimeRefresh(['chat', 'chat-counts'], () => loadUnreadMessages());
+
   // بارگذاری پیام‌های خوانده نشده
   React.useEffect(() => {
     if (data?.user_id) {
       loadUnreadMessages();
-      // رفرش هر 10 ثانیه
-      const interval = setInterval(loadUnreadMessages, 10000);
-      return () => clearInterval(interval);
+
     }
   }, [data?.user_id]);
 
@@ -504,48 +515,21 @@ export default function OrderDetailScreen({ route, navigation }) {
     }
   };
 
-  // تابع لغو سفارش توسط تکنسین
+  // Assignment stays active; management decides what to do with a reported problem.
   const handleCancelOrder = async () => {
-    if (!selectedCancelReason) {
-      showToastOrAlert(t("Please select a cancellation reason"));
-      return;
-    }
-
-    showAlert(
-      t("Confirm order cancellation"),
-      t("Are you sure you want to cancel this order for the reason \"{{reason}}\"?", { reason: getCancelReasonLabel(selectedCancelReason) }),
-      [
-        {
-          text: t("Cancel"),
-          style: 'cancel'
-        },
-        {
-          text: t("Confirm"),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setCancelingOrder(true);
-              await cancelOrderByTechnician(orderId, selectedCancelReason);
-
-              showToastOrAlert(t("Your order has been canceled successfully!"), 'success');
-
-              // بازگشت به صفحه قبل
-              setTimeout(() => {
-                if (Platform.OS == 'web') {
-                  window.history.back()
-                } else {
-                  navigation.goBack()
-                }
-              }, 1500);
-            } catch (error) {
-              showToastOrAlert(error.message || t("Error canceling order"));
-            } finally {
-              setCancelingOrder(false);
-            }
-          }
-        }
-      ]
-    );
+    if (!selectedCancelReason) return;
+    showAlert('گزارش مشکل به مدیریت', 'مأموریت شما فعال می‌ماند. مشکل برای بررسی مدیریت ارسال شود؟', [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Confirm'), onPress: async () => {
+        try {
+          setCancelingOrder(true);
+          await sendTicketMessage(`مشکل مأموریت سفارش #${orderId}: ${selectedCancelReason}`);
+          showToastOrAlert('گزارش برای مدیریت ارسال شد؛ مأموریت همچنان فعال است.', 'success');
+          setSelectedCancelReason(null);
+        } catch (error) { showToastOrAlert(error.message || 'ارسال گزارش ممکن نشد.'); }
+        finally { setCancelingOrder(false); }
+      } },
+    ]);
   };
 
   // تابع ثبت درخواست کمک اضطراری
@@ -572,7 +556,7 @@ export default function OrderDetailScreen({ route, navigation }) {
   };
 
   // تابع بارگذاری گزارش محصول
-  const loadProductReport = async () => {
+  const loadProductReport = async (background = false) => {
     try {
       setLoadingReport(true);
       const result = await getOrderReportByOrderId(orderId);
@@ -581,7 +565,7 @@ export default function OrderDetailScreen({ route, navigation }) {
         const report = result.data.report;
         setReportId(report.id);
         setReportConfirmed(!!report.user_confirmed_at);
-        setProductReport({
+        if (!background || report.user_confirmed_at) setProductReport({
           name: report.name || '',
           melicode: report.melicode || '',
           product_name: report.product_name || '',
@@ -766,7 +750,7 @@ export default function OrderDetailScreen({ route, navigation }) {
   };
 
   // تابع بارگذاری گزارش تحویل
-  const loadDeliveryReport = async () => {
+  const loadDeliveryReport = async (background = false) => {
     try {
       setLoadingDeliveryReport(true);
       const result = await getDeliveryReportByOrderId(orderId);
@@ -775,7 +759,7 @@ export default function OrderDetailScreen({ route, navigation }) {
         const report = result.data.report;
         setDeliveryReportId(report.id);
         setDeliveryReportConfirmed(!!report.user_verified_at);
-        setDeliveryReport({
+        if (!background || report.user_verified_at) setDeliveryReport({
           name: report.name || '',
           melicode: report.melicode || '',
           product_info: report.product_info || '',
@@ -976,14 +960,14 @@ export default function OrderDetailScreen({ route, navigation }) {
     if (data && orderId) {
       loadProductReport();
     }
-  }, [data, orderId]);
+  }, [!!data?.id, orderId]);
 
   // بارگذاری گزارش تحویل در صورت وجود
   React.useEffect(() => {
     if (data && isDeliveryActive && orderId) {
       loadDeliveryReport();
     }
-  }, [data, isDeliveryActive, orderId]);
+  }, [!!data?.id, isDeliveryActive, orderId]);
 
   // تایمر برای ارسال مجدد کد
   React.useEffect(() => {
@@ -1071,8 +1055,13 @@ export default function OrderDetailScreen({ route, navigation }) {
                 refreshing={refreshing}
                 onRefresh={onRefresh}
               />
+
+
             }
           >
+<OrderReadOnlyContext.Provider value={Number(data?.status)===2}>
+                  {Number(data?.status)===2 && <Text style={[NewStyles.title4,{padding:16}]}>پرونده مختومه است و فقط امکان مشاهدهٔ اطلاعات وجود دارد.</Text>}
+
 
             <AccordionHeader
               title={t("Order details")}
@@ -1081,10 +1070,13 @@ export default function OrderDetailScreen({ route, navigation }) {
               onPress={() => setShowDetails(!showDetails)}
             />
 
-            {
-              showDetails &&
-              <DetailConponent data={data} renderRow={renderRow} />
-            }
+            {showDetails && <DetailConponent data={data} renderRow={renderRow} />}
+            {!!data?.workflow?.assignment_note && (
+              <View style={styles.infoCard}>
+                <Text style={NewStyles.title4}>{t('Assignment instructions')}</Text>
+                <Text selectable style={NewStyles.text}>{data.workflow.assignment_note}</Text>
+              </View>
+            )}
 
             <AccordionHeader
               title={t("User information")}
@@ -1342,9 +1334,10 @@ export default function OrderDetailScreen({ route, navigation }) {
                       title={t("Report departure")}
                       onPress={handleSetOff}
                       loading={settingOff}
-                      disabled={settingOff}
+                      disabled={settingOff || (data?.workflow?.customer_visit_status != null && data.workflow.customer_visit_status !== 'accepted')}
                     />
                   )}
+                  {data?.workflow?.customer_visit_status === 'pending' && <Text style={[NewStyles.text10, { textAlign: 'right', marginTop: 8 }]}>در انتظار تأیید زمان مراجعه توسط کاربر؛ مأموریت شما قطعی است.</Text>}
 
                   {/* وضعیت رسیدن - فقط در صورتی که حرکت کرده باشد */}
                   {data?.set_off_at && (
@@ -1399,7 +1392,7 @@ export default function OrderDetailScreen({ route, navigation }) {
                     </View>
 
                     <Text style={[NewStyles.text10, { marginBottom: 10 }]}>
-                      {t("If the user is absent or a problem occurred, select a cancellation reason:")}
+                      {"پذیرش مأموریت الزامی است؛ در صورت مشکل، علت را برای مدیریت ارسال کنید:"}
                     </Text>
 
                     {/* گزینه‌های لغو */}
@@ -1445,7 +1438,7 @@ export default function OrderDetailScreen({ route, navigation }) {
                         ) : (
                           <>
                             <Ionicons name="close-circle-outline" size={22} color="#fff" />
-                            <Text style={NewStyles.text4}>{t("Cancel Order")}</Text>
+                            <Text style={NewStyles.text4}>{"ارسال گزارش به مدیریت"}</Text>
                           </>
                         )}
                       </TouchableOpacity>
@@ -2142,6 +2135,17 @@ export default function OrderDetailScreen({ route, navigation }) {
                         {(data?.payment_status == "1" || data?.payment_status === 1) ? t("User has paid") : t("User has not paid yet")}
                       </Text>}
                   </View>
+                  {user?.apple_check != 1 && (data?.payment_records ?? []).map((record) => (
+                    <Text key={record.id} style={NewStyles.text10}>
+                      {t("Paid Amount")}: {formatPrice(record.amount)}{t(" Toman")}
+                      {record.method ? ' · ' + t('order_payment_' + record.method) : ''}
+                    </Text>
+                  ))}
+                  {user?.apple_check != 1 && Number(data?.remaining_amount) > 0 && (
+                    <Text style={NewStyles.text10}>
+                      {t('order_payment_remaining')}: {formatPrice(data.remaining_amount)}{t(" Toman")}
+                    </Text>
+                  )}
                 </View>
 
                 {/* نمایش وضعیت تأیید کاربر برای گزارش تحویل */}
@@ -2411,7 +2415,8 @@ export default function OrderDetailScreen({ route, navigation }) {
               </View>
             )}
 
-          </ScrollView>
+          </OrderReadOnlyContext.Provider>
+</ScrollView>
         </KeyboardAvoidingView>
         {/* DatePicker Modal */}
         <DatePickerModal

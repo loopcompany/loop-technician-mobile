@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -32,6 +33,7 @@ const imageSize = (width - 60) / 3; // 3 تصویر در هر ردیف با فا
 
 
 export default function PhotoArchiveScreen({ navigation }) {
+  useRealtimeRefresh(["account"], () => fetchImages(true));
   const { t } = useTranslation();
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);

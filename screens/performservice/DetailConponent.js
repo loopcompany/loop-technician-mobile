@@ -1,4 +1,5 @@
-import { Image, Linking, SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
+import { Image, Linking, SectionList, StyleSheet, Text,  View } from 'react-native'
 import React, { useMemo, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import MapView, { Marker } from 'react-native-maps'

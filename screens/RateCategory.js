@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 // RateListScreen.js
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -25,6 +26,7 @@ import Loader from './../components/Loader';
 
 
 export default function RateCategory() {
+  useRealtimeRefresh(["catalog"], () => fetchLetterRates());
   const [rates, setRates] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);

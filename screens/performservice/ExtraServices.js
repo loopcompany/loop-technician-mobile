@@ -1,4 +1,5 @@
-import { View, Text, FlatList, RefreshControl, Switch, StyleSheet, TextInput, BackHandler, ScrollView, Platform } from 'react-native';
+import { OrderTextInput as TextInput } from '../../components/OrderReadOnlyControls';
+import { View, Text, FlatList, RefreshControl, Switch, StyleSheet,  BackHandler, ScrollView, Platform } from 'react-native';
 import { useCallback, useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useDispatch, useSelector } from 'react-redux';

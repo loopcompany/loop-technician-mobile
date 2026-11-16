@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     View,
@@ -21,6 +22,7 @@ import { getLeaveRequests, getLeaveRequestById } from '../services/Api';
 import { formatDate, formatDateTime, langIsRTL, showAlert } from '../helpers/Common';
 import { createStyles } from '../styles/NewStyles';
 export default function LeaveRequestsListScreen({ navigation }) {
+  useRealtimeRefresh(["requests"], () => fetchRequests());
     const { t, i18n } = useTranslation();
     const NewStyles = useMemo(
         () => createStyles(i18n.language),

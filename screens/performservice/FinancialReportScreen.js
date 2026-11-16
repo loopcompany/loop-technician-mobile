@@ -1,8 +1,10 @@
+import { OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   ScrollView,
   ActivityIndicator,
@@ -25,6 +27,7 @@ import { validateToken } from '../../services/Api';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FinancialReportScreen({ navigation }) {
+  useRealtimeRefresh(["wallet"], () => fetchFinancialData());
   const user = useSelector(state => state.user.data);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

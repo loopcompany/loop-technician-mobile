@@ -1,8 +1,10 @@
+import { OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   ScrollView,
   Dimensions,
@@ -26,6 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 const { width } = Dimensions.get('window');
 
 export default function IndexScreen({ navigation }) {
+  useRealtimeRefresh(["wallet"], () => fetchChartData(selectedYear));
   const user = useSelector((state) => state?.user?.data?.data?.technician);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

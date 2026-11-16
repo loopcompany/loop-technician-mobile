@@ -1,11 +1,12 @@
+import { OrderTextInput as TextInput, OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   ScrollView,
-  TextInput,
+
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,

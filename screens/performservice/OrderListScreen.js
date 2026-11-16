@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   FlatList,
   ActivityIndicator,
@@ -22,6 +24,7 @@ import Button from '../../components/Button';
 import { useSelector } from 'react-redux';
 
 export default function OrderListScreen({ navigation }) {
+  useRealtimeRefresh(["orders"], () => fetchOrders(currentPage));
   const { t, i18n } = useTranslation();
   const NewStyles = useMemo(
     () => createStyles(i18n.language),
@@ -34,16 +37,22 @@ export default function OrderListScreen({ navigation }) {
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [pagination, setPagination] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const activeRequest = useRef(0);
 
   useEffect(() => {
     setCurrentPage(1); // Reset to page 1 when filter changes
+    setOrders([]);
+    setPagination(null);
     fetchOrders(1);
+    return () => { activeRequest.current += 1; };
   }, [selectedStatus]);
 
   const fetchOrders = async (page = 1) => {
+    const request = ++activeRequest.current;
     try {
       setLoading(true);
       const result = await getTechnicianOrders(selectedStatus, page);
+      if (request !== activeRequest.current) return;
 
       if (result.success) {
         setOrders(result.data.orders || []);
@@ -53,17 +62,20 @@ export default function OrderListScreen({ navigation }) {
         showToastOrAlert(result.message || t("Error fetching orders"));
       }
     } catch (error) {
+      if (request !== activeRequest.current) return;
       console.log('Error fetching orders:', error);
       showToastOrAlert(t("Error fetching orders"));
     } finally {
-      setLoading(false);
+      if (request === activeRequest.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   };
 
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchOrders(currentPage);
-    setRefreshing(false);
   };
 
   const handleNextPage = () => {

@@ -634,6 +634,7 @@
   "Password": "رمز عبور",
   "Password * (at least 8 characters)": "رمز عبور * (حداقل 8 کاراکتر)",
   "Password (at least 6 characters)": "رمز عبور (حداقل 6 کاراکتر)",
+  "Remember personnel code": "به خاطر سپردن کد پرسنلی",
   "Remember password": "ذخیره رمز عبور",
   "Login": "ورود",
   "Forgot your password?   Password recovery": "رمز عبور خود را فراموش کرده اید؟   بازگردانی رمز عبور",
@@ -1116,6 +1117,7 @@
   "Home address:": "آدرس منزل:",
   "Home postal code: 10 digits": "کد پستی منزل: 10 رقم",
   "Personnel type": "نوع پرسنلی",
+  "Assignment instructions": "توضیحات ارجاع از پنل مدیریت",
   "Personnel code": "کد پرسنلی",
   "Personnel code (not editable)": "کد پرسنلی (غیرقابل ویرایش)",
   "Referrer personnel code": "کد پرسنلی معرف",
@@ -1772,5 +1774,12 @@
   "Completion of service": "اتمام خدمت",
   "Currently studying": "در حال تحصیل",
   "By continuing, I accept Loop's Terms of Use and Privacy Policy.": "با ادامه، شرایط استفاده و سیاست حفظ حریم خصوصی Loop را می پذیرم.",
-  "Acceptance of the rules and regulations is mandatory.": "پذیرش قوانین و مقررات الزامی می باشد"
+  "Acceptance of the rules and regulations is mandatory.": "پذیرش قوانین و مقررات الزامی می باشد",
+  "order_payment_cash": "نقدی",
+  "order_payment_card_to_card": "کارت به کارت",
+  "order_payment_sheba": "شبا",
+  "order_payment_bank_transfer": "پرداخت درون‌بانکی",
+  "order_payment_in_app": "درون‌برنامه‌ای لوپ",
+  "order_payment_unpaid": "پرداخت نشده",
+  "order_payment_remaining": "مانده"
 }

@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import { View, TextInput, Pressable, ImageBackground, Platform, KeyboardAvoidingView, Text, ActivityIndicator } from 'react-native'
 import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -12,6 +13,7 @@ import { createStyles } from '../../styles/NewStyles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ScreenHeaders from '../../components/ScreenHeaders';
 export default function ChatRoom({ route }) {
+  useRealtimeRefresh(["chat", "orders"], () => { if (userId) return fetchData(); });
 
     const { t, i18n } = useTranslation();
     const NewStyles = useMemo(
@@ -59,9 +61,6 @@ export default function ChatRoom({ route }) {
         if (userId) {
             fetchData();
 
-            // رفرش خودکار هر 5 ثانیه
-            const interval = setInterval(fetchData, 5000);
-            return () => clearInterval(interval);
         }
     }, [userId]);
 

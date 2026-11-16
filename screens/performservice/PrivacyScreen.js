@@ -1,8 +1,9 @@
+import { OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
 import React, { useMemo } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   ScrollView,
 } from 'react-native';

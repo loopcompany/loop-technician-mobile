@@ -1,3 +1,4 @@
+import { useOrderReadOnly } from '../contexts/OrderReadOnlyContext';
 import {
   View,
   Text,
@@ -14,9 +15,10 @@ const BUTTON_BG_COLOR = themeColor0.bgColor(1);
 const LOADING_COLOR = themeColor4.bgColor(1);
 
 export default function Button({ onPress, title, style, loading, disabled, textStyle }) {
+  const orderReadOnly=useOrderReadOnly();
   return (
     <TouchableOpacity
-      disabled={loading || disabled}
+      disabled={orderReadOnly || (loading || disabled)}
       style={[styles.button, NewStyles.shadow, NewStyles.border10, NewStyles.center, style]}
       onPress={onPress}
     >

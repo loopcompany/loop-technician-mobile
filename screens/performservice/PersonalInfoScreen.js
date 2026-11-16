@@ -1,11 +1,12 @@
+import { OrderTextInput as TextInput, OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  TextInput,
-  TouchableOpacity,
+
+
   Image,
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -717,13 +718,9 @@ export default function PersonalInfoScreen({ navigation }) {
 
             <View style={styles.boxedRow}>
               <Text style={styles.fieldKey}>{t('Personnel code')}:</Text>
-              <TextInput
-                style={[styles.boxedInput]}
-                value={personalData.referral_code}
-                placeholder={t('Personnel code (not editable)')}
-                placeholderTextColor={themeColor3.bgColor(1)}
-                editable={false}
-              />
+              <Text selectable style={styles.boxedInput}>
+                {personalData.referral_code || '—'}
+              </Text>
             </View>
             <View style={styles.boxedRow}>
               <Text style={styles.fieldKey}>{t("Activity start date")}:</Text>

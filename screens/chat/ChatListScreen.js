@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import { View, Text, FlatList, RefreshControl, StyleSheet, ActivityIndicator } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { getTechnicianChats } from '../../services/Api';
 import ChatItem from './ChatItem';
 
 export default function ChatListScreen({ navigation }) {
+  useRealtimeRefresh(["chat", "chat-counts", "orders"], () => fetchChats());
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

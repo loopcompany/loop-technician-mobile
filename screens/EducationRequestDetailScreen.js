@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -17,6 +18,7 @@ import { getEducationRequestById } from '../services/Api';
 import { formatDateTime, showAlert } from '../helpers/Common';
 
 export default function EducationRequestDetailScreen({ navigation, route }) {
+  useRealtimeRefresh(["requests"], () => loadRequestDetail());
   const { requestId } = route.params;
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(true);

@@ -2,8 +2,8 @@
   "expo": {
     "name": "looptech",
     "slug": "looptech",
-    "owner": "mehrdadtorki",
-    "version": "1.0.0",
+    "owner": "clpiran.com",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -27,7 +27,8 @@
         "googleMaps": {
           "apiKey": "AIzaSyAX7JR5HfsSwueJ4Kajk9NVwaIsQgOvd58"
         }
-      }
+      },
+      "versionCode": 20261115
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -46,7 +47,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "6673cfa0-f064-4730-916e-d19a669af16f"
+        "projectId": "1fb2e56b-9628-4e95-8555-22e6fb58c249"
       }
     }
   }

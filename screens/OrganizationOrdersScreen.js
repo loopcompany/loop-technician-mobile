@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useEffect, useState,useMemo } from 'react';
 import {
     View,
@@ -22,6 +23,7 @@ import ScreenHeaders from '../components/ScreenHeaders';
 import { useTranslation } from 'react-i18next';
 import { createStyles } from '../styles/NewStyles';
 export default function OrganizationOrdersScreen() {
+  useRealtimeRefresh(["orders"], () => fetchOrders());
     const navigation = useNavigation();
     const route = useRoute();
     const { FooterComponent } = useFooter();

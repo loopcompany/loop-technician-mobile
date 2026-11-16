@@ -1,11 +1,13 @@
+import { OrderTextInput as TextInput, OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
+import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   ScrollView,
-  TextInput,
+
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
@@ -23,6 +25,7 @@ import { formatDate, formatDateTime, showAlert } from '../../helpers/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MessageScreen({ navigation }) {
+  useRealtimeRefresh(["support"], () => fetchMessages());
   const { t, i18n } = useTranslation();
   const NewStyles = useMemo(
     () => createStyles(i18n.language),

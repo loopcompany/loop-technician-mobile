@@ -51,7 +51,7 @@ api.interceptors.response.use(
     });
     return response;
   },
-  (error) => {
+  async (error) => {
     // Detailed error logging
     if (error.response) {
       // Server responded with error status
@@ -67,9 +67,15 @@ api.interceptors.response.use(
 
       // Handle 401 Unauthorized
       if (error.response.status === 401) {
-        console.warn('🔒 Token expired or invalid - clearing auth data');
-        AsyncStorage.removeItem('userToken');
-        AsyncStorage.removeItem('userData');
+        const rejectedAuth = error.config?.headers?.Authorization;
+        try {
+          const storedToken = await AsyncStorage.getItem('userToken');
+          if (storedToken && rejectedAuth === `Bearer ${storedToken}`) {
+            await AsyncStorage.multiRemove(['userToken', 'userData']);
+          }
+        } catch (storageError) {
+          console.warn('Unable to clear expired technician session:', storageError?.message);
+        }
       }
     } else if (error.request) {
       // Request made but no response received
@@ -1031,6 +1037,14 @@ export const changePassword = async (data) => {
  * @param {Number} page - Page number (default: 1)
  * @param {Number} perPage - Items per page (default: 15)
  */
+export const getPendingAssignmentCount = async () => {
+  try {
+    return handleResponse(await api.get('/technician/orders/pending-assignment-count'));
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
 export const getTechnicianOrders = async (status = null, page = 1, perPage = 15) => {
   try {
     // Build query parameters
@@ -2421,3 +2435,8 @@ export const unregisterDeviceToken = async ({ token, platform, authToken }) => {
 };
 
 export default api;
+
+export const redeemIncentivePlan = async (id) => {
+  const response = await api.post(`/technician/incentive-plans/${id}/redeem`);
+  return handleResponse(response);
+};

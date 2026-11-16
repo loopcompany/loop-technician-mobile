@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -19,6 +20,7 @@ import { getEducationRequests } from '../services/Api';
 import { formatDateTime } from '../helpers/Common';
 
 export default function EducationRequestsListScreen({ navigation }) {
+  useRealtimeRefresh(["requests"], () => loadRequests());
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

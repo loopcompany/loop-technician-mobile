@@ -13,6 +13,7 @@ import * as SplashScreen from "expo-splash-screen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import store from "./store";
+import RealtimeProvider from './components/RealtimeProvider';
 import { FooterProvider, useFooter } from "./contexts/FooterProvider";
 import NotificationsGate from "./components/NotificationsGate";
 import { navigationRef } from "./services/NavigationService";
@@ -189,6 +190,7 @@ const InitialRouteHandler = ({ children }) => {
   useEffect(() => {
     const checkToken = async () => {
       try {
+        await AsyncStorage.removeItem('savedPassword');
         const savedToken = await AsyncStorage.getItem('userToken');
 
         if (savedToken) {
@@ -352,6 +354,7 @@ const App = () => {
     <I18nextProvider i18n={i18n}>
       <SafeAreaProvider>
         <Provider store={store}>
+          <RealtimeProvider>
           <NotificationsGate />
           <FooterProvider>
             <NavigationContainer
@@ -367,6 +370,7 @@ const App = () => {
               <AppNavigator />
             </NavigationContainer>
           </FooterProvider>
+          </RealtimeProvider>
         </Provider>
       </SafeAreaProvider>
     </I18nextProvider>

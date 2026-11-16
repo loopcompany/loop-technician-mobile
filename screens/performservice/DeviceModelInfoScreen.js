@@ -1,12 +1,13 @@
+import { OrderTextInput as TextInput, OrderTouchable as TouchableOpacity } from '../../components/OrderReadOnlyControls';
 import React, { useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+
   StyleSheet,
   Image,
   ImageBackground,
-  TextInput,
+
   ScrollView,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';

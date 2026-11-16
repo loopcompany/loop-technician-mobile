@@ -235,8 +235,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   footerLogo: {
-    width: 60,
-    height: 60,
+    width: 72,
+    height: 72,
     resizeMode: "contain",
   },
   supportButton: {

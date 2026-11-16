@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useEffect, useState,useMemo } from 'react';
 import {
     View,
@@ -24,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { createStyles } from '../styles/NewStyles';
 import {langIsRTL} from'../helpers/Common';
 export default function OrganizationsListScreen() {
+  useRealtimeRefresh(["orders", "contracts", "account"], () => fetchOrganizations());
     const navigation = useNavigation();
     const { FooterComponent } = useFooter();
   const { t, i18n } = useTranslation();

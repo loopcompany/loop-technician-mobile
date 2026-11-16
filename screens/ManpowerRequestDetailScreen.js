@@ -1,3 +1,4 @@
+import useRealtimeRefresh from '../hooks/useRealtimeRefresh';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -16,6 +17,7 @@ import { getManpowerRequestById } from '../services/Api';
 import { showAlert } from '../helpers/Common';
 
 export default function ManpowerRequestDetailScreen({ route, navigation }) {
+  useRealtimeRefresh(["requests"], () => fetchRequestDetail());
   const { requestId } = route.params;
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(true);
