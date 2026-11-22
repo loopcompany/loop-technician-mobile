@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NewStyles from '../../styles/NewStyles';
 import { themeColor0, themeColor1, themeColor4, themeColor10, themeColor3, themeColor2, themeColor6 } from '../../theme/Color';
 import CustomStatusBar from '../../components/CustomStatusBar';
@@ -74,7 +75,7 @@ const normalizeGregorianDate = (dateString) => {
   return dateString
 };
 
-export default function SignIn({ navigation }) {
+export default function SignIn({ navigation, route }) {
   const [formData, setFormData] = useState({
     // Personal Information
     name: '',
@@ -136,7 +137,23 @@ export default function SignIn({ navigation }) {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [currentPage, setCurrentPage] = useState('personal'); // 'personal' or 'computer'
+  const [draftReady, setDraftReady] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({}); // نگهداری خطاهای هر فیلد
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem('technician-registration-draft-v1').then((raw) => {
+      if (active && raw) { const saved = JSON.parse(raw); setFormData((initial) => ({ ...initial, ...saved })); }
+    }).catch(() => {}).finally(() => { if (active) setDraftReady(true); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!draftReady) return;
+    const timer = setTimeout(() => AsyncStorage.setItem('technician-registration-draft-v1', JSON.stringify(formData)).catch(() => {}), 250);
+    return () => clearTimeout(timer);
+  }, [formData, draftReady]);
+
+  useEffect(()=>{if(route?.params?.termsAccepted){setFormData((prev)=>({...prev,acceptTerms:true}));navigation.setParams({termsAccepted:undefined});}},[route?.params?.termsAccepted,navigation]);
 
   // Date picker modals
   const [birthDateModal, setBirthDateModal] = useState(false);
@@ -350,6 +367,7 @@ export default function SignIn({ navigation }) {
       const result = await registerTechnician(apiFormData, resumeFile);
 
       if (result.success) {
+        await AsyncStorage.removeItem('technician-registration-draft-v1');
         showAlert(
           t("Success"),
           result.message || t("Your information was successfully registered."),
@@ -358,6 +376,7 @@ export default function SignIn({ navigation }) {
               text: t("Confirm"),
               onPress: () => {
                 // Navigate to phone verification screen
+                if (result.data?.pending_review || result.data?.can_login) { navigation.navigate('SignInLanding'); return; }
                 navigation.navigate('PhoneVerification', {
                   phone: formData.phone,
                   technicianId: result.data.technician_id
@@ -1124,12 +1143,13 @@ export default function SignIn({ navigation }) {
               size={24}
               color={themeColor0.bgColor(1)}
               onPress={() => {
-                updateField('acceptTerms', formData?.acceptTerms ? false : true);
+                if(formData?.acceptTerms)updateField('acceptTerms',false);
+                else navigation.navigate('AboutScreen',{termsConsentKey:route?.key});
 
               }}
             />
           </TouchableOpacity>
-          <Text style={[NewStyles.title4, { flex: 1, padding: 5 }]}> {t("By continuing, I accept Loop's Terms of Use and Privacy Policy.")} </Text>
+          <Text onPress={() => navigation.navigate('AboutScreen',{termsConsentKey:route?.key})} style={[NewStyles.title4, { flex: 1, padding: 5, textDecorationLine: 'underline' }]}> {t("By continuing, I accept Loop's Terms of Use and Privacy Policy.")} </Text>
         </View>
         <FieldError field="acceptTerms" />
       </View>
@@ -1309,8 +1329,8 @@ export default function SignIn({ navigation }) {
         setDatePickerModal={setBirthDateModal}
         birthDate={formData.birth_date}
         setBirthDate={(date) => updateField('birth_date', normalizeGregorianDate(date))}
-        maximumDate={'1386/12/29'}
-        isCurrentDate={'1386/12/29'}
+        maximumDate={`${Number(getFormatedDate(new Date(), 'jYYYY')) - 18}/12/29`}
+        isCurrentDate={`${Number(getFormatedDate(new Date(), 'jYYYY')) - 18}/01/01`}
         minimumDate={'1364/01/01'}
       />
 

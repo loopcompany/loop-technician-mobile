@@ -7,7 +7,7 @@ import { View, StyleSheet, Platform } from 'react-native';
  * 
  * Usage: Wrap screen content with this component
  * <ResponsiveContainer>
- *   {/* Your screen content */}
+ *   Screen content
  * </ResponsiveContainer>
  */
 const ResponsiveContainer = ({ children, style }) => {

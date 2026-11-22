@@ -29,14 +29,17 @@ const NotificationsGate = () => {
   const previousToken = useRef(null);
 
   useEffect(() => {
-    initializeNotifications();
+    initializeNotifications().catch((error) => console.warn('[notifications] initialization unavailable:', error?.message));
   }, []);
 
   useEffect(() => {
     if (authToken) {
       previousToken.current = authToken;
       registerForPushNotifications();
-      startNotificationListeners();
+      try { startNotificationListeners(); } catch (error) {
+        stopNotificationListeners();
+        console.warn('[notifications] listeners unavailable:', error?.message);
+      }
       return;
     }
 

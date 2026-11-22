@@ -20,6 +20,7 @@ const api = axios.create({
 // Request interceptor to add auth token and log requests
 api.interceptors.request.use(
   async (config) => {
+    config.headers['Accept-Language'] = i18n.language || 'fa';
     try {
       const token = await AsyncStorage.getItem('userToken');
       if (token) {

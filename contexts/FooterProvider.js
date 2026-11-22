@@ -1,3 +1,4 @@
+import { useLocalization } from '../components/LocalizationProvider';
 import React, { createContext, useCallback, useContext, useMemo, useState, useEffect, memo, } from 'react';
 import { View, Text, StyleSheet, Pressable, FlatList, Image, Linking, Modal, BackHandler, ActivityIndicator, TouchableWithoutFeedback, } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -126,6 +127,7 @@ const FooterMenuModal = memo(function FooterMenuModal({ visible, menuItems, user
   );
 
   const keyExtractor = useCallback((item) => item.id.toString(), []);
+  const insets = useSafeAreaInsets();
 
   return (
     <Modal
@@ -138,7 +140,8 @@ const FooterMenuModal = memo(function FooterMenuModal({ visible, menuItems, user
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.menuOverlay}>
           <TouchableWithoutFeedback>
-            <View style={styles.menuPanel}>
+            <View style={[styles.menuPanel, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+              <Pressable accessibilityLabel={t('Close')} onPress={onClose} style={{ padding: 12, alignSelf: 'flex-start', zIndex: 1 }}><Ionicons name="close" size={24} color="#fff" /></Pressable>
               <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFill} />
               <LinearGradient
                 colors={[colors.white.bgColor(0.12), themeColor12.bgColor(0.22), colors.black.bgColor(0.34)]}
@@ -152,6 +155,7 @@ const FooterMenuModal = memo(function FooterMenuModal({ visible, menuItems, user
               />
               <View style={styles.menuHandle} />
               <FlatList
+                style={{ flex: 1 }}
                 data={menuItems}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
@@ -208,6 +212,7 @@ const FooterMenuModal = memo(function FooterMenuModal({ visible, menuItems, user
 });
 
 const FooterRoot = memo(function FooterRoot({ isVisible }) {
+  const { openLanguagePicker } = useLocalization();
   const [menuVisible, setMenuVisible] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
@@ -437,9 +442,7 @@ const FooterRoot = memo(function FooterRoot({ isVisible }) {
     [dispatch, i18n]
   );
 
-  const toggleLanguage = useCallback(() => {
-    changeLanguage(i18n.language === 'en' ? 'fa' : 'en');
-  }, [changeLanguage, i18n.language]);
+  const toggleLanguage = openLanguagePicker;
 
   const navItems = useMemo(
     () => [
@@ -619,23 +622,7 @@ export const FooterProvider = ({ children }) => {
     [isFooterVisible, showFooter, hideFooter, toggleFooter]
   );
   const dispatch = useDispatch();
-  const loadLanguage = async () => {
-    try {
-      const language = await AsyncStorage.getItem('language');
-      if (language) {
-        dispatch(setLanguage(language));
-        i18n.changeLanguage(language);
-      } else {
-        i18n.changeLanguage('fa');
-      }
-    } catch (error) {
-      console.error('Error loading language', error);
-    }
-  };
-  useEffect(() => {
-    loadLanguage();
-    console.log('Loading lang');
-  }, []);
+
   return (
     <FooterContext.Provider value={value}>
       {children}
@@ -795,7 +782,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black.bgColor(0.3),
   },
   menuPanel: {
+    height: '65%',
     maxHeight: '72%',
+    width: '78%',
+    maxWidth: 380,
+    alignSelf: 'flex-start',
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
     overflow: 'hidden',

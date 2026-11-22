@@ -1,3 +1,4 @@
+import LocalizationProvider from './components/LocalizationProvider';
 import { StyleSheet, View, ActivityIndicator, I18nManager, Platform } from "react-native";
 import React, { useEffect, useState } from "react";
 
@@ -354,6 +355,7 @@ const App = () => {
     <I18nextProvider i18n={i18n}>
       <SafeAreaProvider>
         <Provider store={store}>
+          <LocalizationProvider app="technician">
           <RealtimeProvider>
           <NotificationsGate />
           <FooterProvider>
@@ -371,6 +373,7 @@ const App = () => {
             </NavigationContainer>
           </FooterProvider>
           </RealtimeProvider>
+        </LocalizationProvider>
         </Provider>
       </SafeAreaProvider>
     </I18nextProvider>

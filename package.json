@@ -1,6 +1,6 @@
 {
   "name": "looptech",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "main": "index.js",
   "scripts": {
     "start": "expo start",
@@ -16,7 +16,9 @@
     "build:preview:universal": "eas build --profile preview-universal --platform android",
     "build:prod:android": "eas build --profile production --platform android",
     "build:preview:ios": "eas build --profile preview --platform ios",
-    "build:prod:ios": "eas build --profile production --platform ios"
+    "build:prod:ios": "eas build --profile production --platform ios",
+    "check:imports": "node scripts/check-local-imports.cjs",
+    "test:localization": "node --test test/localization.test.cjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~5.0.5",

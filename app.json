@@ -3,7 +3,7 @@
     "name": "looptech",
     "slug": "looptech",
     "owner": "clpiran.com",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -28,7 +28,8 @@
           "apiKey": "AIzaSyAX7JR5HfsSwueJ4Kajk9NVwaIsQgOvd58"
         }
       },
-      "versionCode": 20261115
+      "versionCode": 20261123,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -43,7 +44,11 @@
       }
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      "expo-notifications",
+      "expo-video"
     ],
     "extra": {
       "eas": {

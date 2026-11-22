@@ -1,3 +1,4 @@
+import { CommonActions } from '@react-navigation/native';
 import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import React, { useState, useEffect,useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, FlatList } from 'react-native';
@@ -14,7 +15,7 @@ import BlankScreen from '../../components/BlankScreen';
 import { RefreshControl } from 'react-native';
 import Loader from '../../components/Loader';
 
-export default function AboutScreen() {
+export default function AboutScreen({navigation,route}) {
   useRealtimeRefresh(["catalog"], () => loadTerms());
   const { t, i18n } = useTranslation();
   const NewStyles = useMemo(
@@ -106,6 +107,7 @@ export default function AboutScreen() {
         }}
 
       />
+      {!!route?.params?.termsConsentKey && terms.length>0 && <TouchableOpacity accessibilityRole="button" onPress={()=>{navigation.dispatch({...CommonActions.setParams({termsAccepted:true}),source:route.params.termsConsentKey});navigation.goBack();}} style={{margin:12,padding:14,borderRadius:10,backgroundColor:themeColor0.bgColor(1)}}><Text style={{color:'#fff',textAlign:'center',fontWeight:'bold'}}>شرایط را خواندم و می‌پذیرم</Text></TouchableOpacity>}
     </SafeAreaView>
   );
 }

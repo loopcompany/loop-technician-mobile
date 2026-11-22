@@ -1,179 +1,108 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  Image,
-  ImageBackground,
-  StyleSheet,
-  TouchableWithoutFeedback,
-  ActivityIndicator,
-  Platform,
-} from "react-native";
-import NewStyles from "../styles/NewStyles";
-import { themeColor0, themeColor10 } from "../theme/Color";
+import { playWithSoundOrMuted, unmuteOnFirstGesture } from '../utils/autoplayWithSound';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, StyleSheet, View, Text } from 'react-native';
+import { useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useDispatch, useSelector } from 'react-redux';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { useFooter } from '../contexts/FooterProvider';
 import { removeToken, setToken } from '../slices/authSlice';
+import { emptyUser, fetchUser } from '../slices/userSlice';
+import { fetchContacts } from '../slices/contactSlice';
+import { fetchPdfDocs } from '../slices/pdfDocumentSlice';
 import { validateToken } from '../services/Api';
-import { fetchContacts } from "../slices/contactSlice";
-import { emptyUser, fetchUser } from "../slices/userSlice";
-import { useTranslation } from "react-i18next";
-import { fetchPdfDocs } from "../slices/pdfDocumentSlice";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
-import { useVideoPlayer, VideoView } from "expo-video";
-import { useEvent } from "expo";
-import { useFooter } from "../contexts/FooterProvider";
-import { getHash } from "react-native-otp-verify";
-import { setHashApp } from "../slices/hashAppSlice";
+import { getHash } from 'react-native-otp-verify';
+import { setHashApp } from '../slices/hashAppSlice';
 
 export default function Welcome({ navigation }) {
-  const [isChecking, setIsChecking] = useState(true);
-  const userData = useSelector(state => state.user);
-
-
-
-  const userToken = useSelector((state) => state.auth.token);
   const dispatch = useDispatch();
-  const { t } = useTranslation();
-  const player = useVideoPlayer(require('../assets/video/InShot_20260626_171217014.mp4'), player => {
-    if (Platform.OS === 'web') {
-
-      player.muted = true;
-    }
-    player.play();
+  const rootRef=useRef(null);
+  const [soundBlocked,setSoundBlocked]=useState(false);
+  const { showFooter, hideFooter } = useFooter();
+  const [videoDone, setVideoDone] = useState(false);
+  const [session, setSession] = useState(null);
+  const settled = useRef(false);
+  const player = useVideoPlayer(require('../assets/video/InShot_20260626_171217014.mp4'), (p) => {
+    p.muted = false;
+    p.volume = 1;
+    p.loop = false;
   });
-  const { showFooter, hideFooter } = useFooter()
+
   useEffect(() => {
-    checkAutoLogin();
+    let active = true;
+    settled.current=false;
+    hideFooter();
     dispatch(fetchContacts());
     dispatch(fetchPdfDocs());
-    hideFooter()
-  }, []);
-
-  async function checkAutoLogin() {
-    try {
-      await AsyncStorage.removeItem('savedPassword');
-      const userToken = await AsyncStorage.getItem('userToken');
-      if (userToken) {
+    (async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) { if (active) setSession(false); return; }
         const result = await validateToken();
-        const isValid = result.success === true;
-        console.log("is valid", isValid);
-
-        if (isValid) {
-          dispatch(setToken(userToken));
-          dispatch(fetchUser(userToken))
-          // setTimeout(() => {
-          //   navigation.replace('FolderScreen');
-          // }, 1500);
-        } else if (result.status === 401) {
-          dispatch(removeToken());
-          dispatch(emptyUser());
+        if (!active) return;
+        if (result.status === 401 || result.status === 403) {
+          dispatch(removeToken()); dispatch(emptyUser()); setSession(false); return;
         }
-      }
-    } catch (error) {
-      console.warn('Unable to restore technician session:', error?.message);
+        // A slow/offline server must not destroy a stored session.
+        dispatch(setToken(token));
+        dispatch(fetchUser(token));
+        setSession(true);
+      } catch { if (active) setSession(false); }
+    })();
+    const hardTimer = setTimeout(() => {
+      if (active) { setVideoDone(true); setSession((value) => value ?? false); }
+    }, 25000);
+    if (Platform.OS === 'android') {
+      getHash().then((hashes) => { if (active) dispatch(setHashApp(hashes)); }).catch(() => {});
     }
-  }
-  const navigateToMainApp = () => {
-    setTimeout(() => {
-      navigation.replace('SignInLanding');
-    }, 4000);
-  };
-
+    return () => { active = false; settled.current = true; clearTimeout(hardTimer); };
+  }, [dispatch, hideFooter]);
 
   useEffect(() => {
-    const subscription = player.addListener('playToEnd', () => {
-      setIsChecking(false);
-
-      if (userData?.data && userToken) {
-        console.log("ssss");
-        showFooter()
-
-        navigation.replace('FolderScreen');
-      } else {
-        navigateToMainApp()
+    let fallback;
+    let armed = false;
+    const done = () => { clearTimeout(fallback); setVideoDone(true); };
+    const arm = (ms) => { clearTimeout(fallback); fallback = setTimeout(done, ms); };
+    const ended = player.addListener('playToEnd', done);
+    const playing = player.addListener('playingChange', ({ isPlaying }) => {
+      if (isPlaying && !armed) {
+        armed = true;
+        arm((Math.max(0, (player.duration || 8) - (player.currentTime || 0)) * 1000) + 1500);
       }
     });
+    const status = player.addListener('statusChange', ({ status }) => { if (status === 'error') done(); });
+    arm(6000); // Startup failure only; actual playback re-arms for the complete clip.
+    if(Platform.OS !== 'web')player.play();
+    return () => { clearTimeout(fallback); ended.remove(); playing.remove(); status.remove(); };
+  }, [player]);
 
-    return () => {
-      subscription.remove();
+  useEffect(() => {
+    if (!videoDone || session === null || settled.current) return;
+    settled.current = true;
+    if (session) showFooter();
+    navigation.replace(session ? 'FolderScreen' : 'SignInLanding');
+  }, [videoDone, session, navigation, showFooter]);
+
+  useEffect(()=>{
+    if(Platform.OS !== 'web')return;
+    let cancelled=false,timer,unlock=()=>{};
+    const start=async()=>{
+      if(cancelled)return;
+      const video=rootRef.current?.querySelector?.('video');
+      if(!video){timer=setTimeout(start,50);return;}
+      const result=await playWithSoundOrMuted(video);
+      if(!cancelled && result==='muted'){
+        setSoundBlocked(true);
+        unlock=unmuteOnFirstGesture(window,video,()=>setSoundBlocked(false));
+      }
     };
-  }, [player, userData, userToken]);
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
+    start();return()=>{cancelled=true;clearTimeout(timer);unlock();};
+  },[player]);
 
-    getHash()
-      .then(hashes => {
-        dispatch(setHashApp(hashes))
-        console.log('SMS hashes:', hashes);
-      })
-      .catch(error => {
-        console.log('Hash error:', error);
-      });
-  }, []);
-  const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
-
-  useEffect(() => {
-    if (Platform.OS === 'web' && !isPlaying && player) {
-      player.play();
-
-
-    }
-  }, [player, isPlaying])
-
-
-
-  if (isChecking) {
-    return (
-      <SafeAreaView style={NewStyles.container}>
-        <LinearGradient colors={['#1c2833', '#0b0d11', '#0b0d11']} style={{ flex: 1 }}>
-
-          <VideoView style={{ flex: 1 }} nativeControls={false} player={player} contentFit='contain' allowsFullscreen allowsPictureInPicture />
-        </LinearGradient>
-      </SafeAreaView>
-    );
-  }
-
-  return (
-    <ImageBackground
-      source={Platform.OS === 'web' ? require("../assets/loopbackground.webp") : require("../assets/moon.jpg")}
-      style={NewStyles.container}
-    >
-      <TouchableWithoutFeedback
-
-      >
-        <View style={[{ flex: 1, backgroundColor: themeColor0.bgColor(0.25) }, NewStyles.center]}>
-
-
-          <Text style={[NewStyles.title4, { textAlign: "center", fontSize: 40 }]}>{t("Hello")}</Text>
-          <Text
-            style={[NewStyles.title1, { textAlign: "center", fontSize: 45 }]}
-          >
-            {t("To the essence of the future")}
-          </Text>
-          <View style={[{}, NewStyles.center]}>
-
-            <Image
-              source={require("../assets/logo.png")}
-              style={NewStyles.logo}
-              resizeMode="contain"
-            />
-          </View>
-          <Text
-            style={[NewStyles.title4, { textAlign: "center", fontSize: 40 }]}
-          >
-            {t("Welcome")}
-          </Text>
-        </View>
-      </TouchableWithoutFeedback>
-    </ImageBackground>
-  );
+  return <View ref={rootRef} style={styles.root}><VideoView player={player} style={styles.video}
+    nativeControls={false} contentFit="cover" />{soundBlocked && <View pointerEvents="none" style={styles.soundHint}><Text style={{color:"#fff",textAlign:"center"}}>برای پخش صدا صفحه را لمس کنید</Text></View>}</View>;
 }
-
 const styles = StyleSheet.create({
-  logo: {
-    width: 200,
-    height: 100,
-  },
+  root: { flex: 1, backgroundColor: '#0b0d11', overflow: 'hidden' },
+  soundHint:{position:'absolute',bottom:30,left:20,right:20,padding:10,backgroundColor:'#17334f',borderRadius:10},
+  video: { width: '100%', height: '100%' },
 });

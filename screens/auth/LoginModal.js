@@ -39,7 +39,6 @@ import NewStyles from "../../styles/NewStyles";
 import { useNavigation } from "@react-navigation/native";
 import {
   formatTime,
-  persianAppName,
   showToastOrAlert,
 } from "../../helpers/Common";
 
