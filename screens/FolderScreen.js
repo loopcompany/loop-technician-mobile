@@ -54,7 +54,12 @@ export default function FolderScreen({ navigation }) {
     }, [dispatch, userToken])
   );
 
+  const type = String(userData?.technician_type || '');
   const folders = [
+    ...(type.includes('داخلی') || type.toLowerCase().includes('internal') ? [{
+      id: 100, title: t('ثبت سفارش حضوری'), screen: 'InPersonOrderScreen',
+      image: `${imageUri}/folder/OrderListScreen.png`,
+    }] : []),
     {
       id: 1,
       title: t("Perform service"),
@@ -182,9 +187,11 @@ export default function FolderScreen({ navigation }) {
   }
 
 
+  // The pending-assignment badge is loaded by refreshCounts() in the focus
+  // effect above. This effect used to also call fetchUnseenCount(), which was
+  // deleted in 634f863: the ReferenceError closed the release app right after login.
   useEffect(() => {
     fetchUnreadTicketCounts()
-    fetchUnseenCount();
   }, []);
   if (loading) {
     return (

@@ -1,3 +1,4 @@
+import AppUpdateProvider from './components/AppUpdateProvider';
 import LocalizationProvider from './components/LocalizationProvider';
 import { StyleSheet, View, ActivityIndicator, I18nManager, Platform } from "react-native";
 import React, { useEffect, useState } from "react";
@@ -143,6 +144,8 @@ const linking = {
       GuideScreen: 'guide',
       OrderListScreen: 'orders',
       OrderDetailScreen: 'order/:orderId',
+      OrderSettlementScreen: 'order/:orderId/settlement',
+      InPersonOrderScreen: 'in-person-order',
       NewServiceScreen: 'new-service',
       RequestsScreen: 'requests',
       RequestsListScreen: 'requests/list',
@@ -242,6 +245,8 @@ const AppNavigator = () => {
             screenOptions={{ headerShown: false }}
           >
             <Stack.Screen component={Welcome} name="Welcome" options={{ headerShown: false }} />
+            <Stack.Screen getComponent={() => require('./screens/performservice/InPersonOrderScreen').default} name="InPersonOrderScreen" options={{ headerShown: false }} />
+            <Stack.Screen getComponent={() => require('./screens/performservice/OrderSettlementScreen').default} name="OrderSettlementScreen" options={{ headerShown: false }} />
             <Stack.Screen component={SignInLanding} name="SignInLanding" options={{ headerShown: false }} />
             <Stack.Screen component={FolderScreen} name="FolderScreen" options={{ headerShown: false }} />
             <Stack.Screen component={Login} name="Login" options={{ headerShown: false }} />
@@ -355,7 +360,7 @@ const App = () => {
     <I18nextProvider i18n={i18n}>
       <SafeAreaProvider>
         <Provider store={store}>
-          <LocalizationProvider app="technician">
+          <LocalizationProvider app="technician"><AppUpdateProvider app="technician">
           <RealtimeProvider>
           <NotificationsGate />
           <FooterProvider>
@@ -373,7 +378,7 @@ const App = () => {
             </NavigationContainer>
           </FooterProvider>
           </RealtimeProvider>
-        </LocalizationProvider>
+        </AppUpdateProvider></LocalizationProvider>
         </Provider>
       </SafeAreaProvider>
     </I18nextProvider>

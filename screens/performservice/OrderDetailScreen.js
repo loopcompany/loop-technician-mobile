@@ -4,6 +4,7 @@ import useRealtimeRefresh from '../../hooks/useRealtimeRefresh';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
+  Pressable,
   Text,
   StyleSheet,
   ScrollView,
@@ -1059,6 +1060,7 @@ export default function OrderDetailScreen({ route, navigation }) {
 
             }
           >
+            <Pressable accessibilityRole="button" onPress={() => navigation.navigate('OrderSettlementScreen', { orderId })} style={styles.infoCard}><Text style={NewStyles.title4}>{t('دریافت و تسویه سفارش')}</Text></Pressable>
 <OrderReadOnlyContext.Provider value={Number(data?.status)===2}>
                   {Number(data?.status)===2 && <Text style={[NewStyles.title4,{padding:16}]}>پرونده مختومه است و فقط امکان مشاهدهٔ اطلاعات وجود دارد.</Text>}
 

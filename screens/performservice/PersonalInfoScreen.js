@@ -77,7 +77,6 @@ export default function PersonalInfoScreen({ navigation }) {
     home_postal_code: '',
     technician_type: '',
     referral_code: '',
-    other_referral_code: ''
   });
 
   // Load user data from AsyncStorage if not in Redux
@@ -108,7 +107,6 @@ export default function PersonalInfoScreen({ navigation }) {
         home_postal_code: userData.home_postal_code || '',
         technician_type: userData.technician_type || '',
         referral_code: userData.referral_code || '',
-        other_referral_code: userData.other_referral_code || ''
       });
 
 
@@ -733,18 +731,6 @@ export default function PersonalInfoScreen({ navigation }) {
               />
             </View>
 
-            {(
-              <View style={styles.boxedRow}>
-                <Text style={styles.fieldKey}>{t('Referrer personnel code')}:</Text>
-                <TextInput
-                  style={[styles.boxedInput]}
-                  value={personalData.other_referral_code}
-                  placeholder={t('Referrer code')}
-                  placeholderTextColor={themeColor3.bgColor(1)}
-                  editable={false}
-                />
-              </View>
-            )}
 
             {/* Save Button */}
 

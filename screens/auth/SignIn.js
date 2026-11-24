@@ -15,7 +15,6 @@ import jalaali from 'jalaali-js';
 import {
   registerTechnician,
   getExpertises,
-  validateReferralCode,
   testApiConnection,
   testExpertisesEndpoint
 } from '../../services/Api';
@@ -99,7 +98,6 @@ export default function SignIn({ navigation, route }) {
     city: 'تهران',
     region: '',
     home_address: '',
-    other_referral_code: '',
     // Computer skills fields
     idea: '',
     software_skill: '',
@@ -246,51 +244,6 @@ export default function SignIn({ navigation, route }) {
     // Call loadExpertises
     loadExpertises();
   }, []); // Empty dependency array - only run once on mount
-
-  // Validate referral code
-  const handleValidateReferralCode = async () => {
-    // if (!formData.other_referral_code) {
-    //   showAlert(t("Error"), t("Please enter the referral code first."));
-    //   return;
-    // }
-
-    try {
-      const result = await validateReferralCode(formData.other_referral_code);
-
-      if (result?.data?.is_valid) {
-        return true;
-        // showAlert(t("Success"), result.data?.message || result.message || t("Referral code is valid."));
-      } else {
-        let errorMessage = result?.data?.message || t("Referral code is invalid.");
-
-        // if (result.errors) {
-        //   const errorList = Object.values(result.errors).flat();
-        //   errorMessage += '\n\n' + errorList.join('\n');
-        // }
-        showToastOrAlert(errorMessage)
-        return false
-      }
-    } catch (error) {
-      // console.log('Error validating referral code:', error);
-
-      let errorMessage = `${t("Error validating referral code")}`;
-
-      // if (error.response) {
-      //   errorMessage += `${t("Status")}: ${error.response.status}\n`;
-      //   if (error.response.data?.message) {
-      //     errorMessage += `${t("Message:")} ${error.response.data.message}`;
-      //   }
-      // } else if (error.request) {
-      //   errorMessage += t("Server did not respond. Please check your internet connection.");
-      // } else {
-      //   errorMessage += `${t("Error message:")} ${error.message}`;
-      // }
-
-      // showAlert(t("Error"), errorMessage);
-      showToastOrAlert(errorMessage)
-      return false
-    }
-  };
 
   // Form validation با نمایش دقیق خطاها
   const validateForm = () => {
@@ -905,20 +858,6 @@ export default function SignIn({ navigation, route }) {
             <FieldError field="home_address" />
           </View>
 
-          {/* کد پرسنلی مصرف */}
-          <View style={styles.inputRow}>
-            <Text style={[NewStyles.text10]}>{t("Referrer personnel code")} :</Text>
-            <View style={styles.referralContainer}>
-              <TextInput
-                style={[NewStyles.textInput, NewStyles.text10, NewStyles.border10, { flex: 1 }]}
-                value={formData.other_referral_code}
-                onChangeText={(value) => updateField('other_referral_code', value)}
-                placeholder=""
-                placeholderTextColor={PLACEHOLDER_COLOR}
-              />
-
-            </View>
-          </View>
 
         </View>
 
@@ -926,14 +865,7 @@ export default function SignIn({ navigation, route }) {
         <TouchableOpacity
           style={[styles.nextButton, NewStyles.center]}
           onPress={async () => {
-            if (formData?.other_referral_code) {
-              const code_check = await handleValidateReferralCode()
-              console.log(code_check, 'sss');
 
-              if (!code_check) {
-                return;
-              }
-            }
 
             const { isValid, errors } = validateTechnicianRegistration(formData, currentPage);
  

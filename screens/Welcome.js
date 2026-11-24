@@ -1,6 +1,6 @@
 import { playWithSoundOrMuted, unmuteOnFirstGesture } from '../utils/autoplayWithSound';
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, View, Text } from 'react-native';
+import { Platform, StyleSheet, View, Text, useWindowDimensions } from 'react-native';
 import { useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -21,10 +21,17 @@ export default function Welcome({ navigation }) {
   const [videoDone, setVideoDone] = useState(false);
   const [session, setSession] = useState(null);
   const settled = useRef(false);
-  const player = useVideoPlayer(require('../assets/video/InShot_20260626_171217014.mp4'), (p) => {
+  // لوگوموشن رسمی لوپ از مستر ۴K: کادر ۹:۲۱ با فضای ستاره‌دار متحرک در کل صفحه و
+  // کلیپ کامل در وسط؛ `cover` روی هر نسبتی فقط از لبه‌های ستاره‌دار می‌برد. روی وبِ
+  // افقی `contain` است تا لوگو بریده نشود.
+  const { width, height } = useWindowDimensions();
+  const landscapeWeb = Platform.OS === 'web' && width > height;
+  const player = useVideoPlayer(require('../assets/video/logo-motion-portrait.mp4'), (p) => {
     p.muted = false;
     p.volume = 1;
     p.loop = false;
+    // صدای لوگوموشن واضح باشد؛ پخش‌کننده‌های دیگر سکت می‌شوند.
+    p.audioMixingMode = 'doNotMix';
   });
 
   useEffect(() => {
@@ -99,7 +106,7 @@ export default function Welcome({ navigation }) {
   },[player]);
 
   return <View ref={rootRef} style={styles.root}><VideoView player={player} style={styles.video}
-    nativeControls={false} contentFit="cover" />{soundBlocked && <View pointerEvents="none" style={styles.soundHint}><Text style={{color:"#fff",textAlign:"center"}}>برای پخش صدا صفحه را لمس کنید</Text></View>}</View>;
+    nativeControls={false} contentFit={landscapeWeb ? 'contain' : 'cover'} />{soundBlocked && <View pointerEvents="none" style={styles.soundHint}><Text style={{color:"#fff",textAlign:"center"}}>برای پخش صدا صفحه را لمس کنید</Text></View>}</View>;
 }
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b0d11', overflow: 'hidden' },

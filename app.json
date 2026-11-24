@@ -3,7 +3,7 @@
     "name": "looptech",
     "slug": "looptech",
     "owner": "clpiran.com",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -22,13 +22,14 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
+      "allowBackup": false,
       "package": "com.clpiran.looptech",
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyAX7JR5HfsSwueJ4Kajk9NVwaIsQgOvd58"
         }
       },
-      "versionCode": 20261123,
+      "versionCode": 20261124,
       "googleServicesFile": "./google-services.json"
     },
     "web": {
@@ -48,7 +49,8 @@
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
       "expo-notifications",
-      "expo-video"
+      "expo-video",
+      "./plugins/withNativeUpdates.cjs"
     ],
     "extra": {
       "eas": {
