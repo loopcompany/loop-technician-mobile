@@ -25,8 +25,6 @@ import {
 import { spacing } from '../theme/Spacing';
 import { radius } from '../theme/Radius';
 import { fontSize, getFontFamily } from '../theme/Typography';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { setLanguage } from '../slices/languageSlice';
 
 const FooterContext = createContext(null);
 
@@ -81,6 +79,7 @@ function DockButton({ icon, image, label, active, onPress, lang }) {
 }
 
 const FooterMenuItem = memo(function FooterMenuItem({ item, lang, onPress }) {
+  const { t } = useTranslation();
   const handlePress = useCallback(() => {
     onPress(item);
   }, [item, onPress]);
@@ -97,7 +96,7 @@ const FooterMenuItem = memo(function FooterMenuItem({ item, lang, onPress }) {
         style={[styles.menuItemText, { fontFamily: getFontFamily('bold', lang) }]}
         numberOfLines={1}
       >
-        {item.title}
+        {t(item.title, { defaultValue: item.title })}
       </Text>
       <Ionicons name="chevron-back" size={14} color={colors.white.bgColor(0.35)} />
     </Pressable>
@@ -433,15 +432,6 @@ const FooterRoot = memo(function FooterRoot({ isVisible }) {
     [closeMenu]
   );
 
-  const changeLanguage = useCallback(
-    async (lng) => {
-      await i18n.changeLanguage(lng);
-      await AsyncStorage.setItem('language', lng);
-      dispatch(setLanguage(lng));
-    },
-    [dispatch, i18n]
-  );
-
   const toggleLanguage = openLanguagePicker;
 
   const navItems = useMemo(
@@ -531,7 +521,7 @@ const FooterRoot = memo(function FooterRoot({ isVisible }) {
                       key={item.key}
                       icon={item.icon}
                       image={item.image}
-                      label={item.label}
+                      label={t(item.label, { defaultValue: item.label })}
                       lang={lang}
                       active={isActive(item)}
                       onPress={() => handleDockPress(item)}

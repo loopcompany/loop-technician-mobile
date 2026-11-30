@@ -16,29 +16,33 @@ const LOADING_COLOR = themeColor4.bgColor(1);
 
 export default function Button({ onPress, title, style, loading, disabled, textStyle }) {
   const orderReadOnly=useOrderReadOnly();
+  const isDisabled = orderReadOnly || loading || disabled;
   return (
     <TouchableOpacity
-      disabled={orderReadOnly || (loading || disabled)}
-      style={[styles.button, NewStyles.shadow, NewStyles.border10, NewStyles.center, style]}
+      disabled={isDisabled}
+      style={[styles.button, NewStyles.shadow, NewStyles.border10, NewStyles.center, isDisabled && styles.disabled, style]}
       onPress={onPress}
     >
       {loading && (
         <ActivityIndicator size={"small"} color={LOADING_COLOR} />
       )}
-      {!loading && <Text style={[NewStyles.title1,textStyle]}> {title} </Text>}
+      {!loading && <Text style={[NewStyles.title1, { width: '100%', textAlign: 'center' }, textStyle]}>{title}</Text>}
     </TouchableOpacity>
   );
 }
 const styles = StyleSheet.create({
   button: {
     backgroundColor: BUTTON_BG_COLOR,
-    paddingHorizontal: 40,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     marginVertical: 10,
     width: "100%",
-    height: 50,
+    minHeight: 50,
     alignItems: "center",
     maxWidth: 400,
     alignSelf: 'center',
   },
-
+  disabled: {
+    opacity: 0.55,
+  },
 });

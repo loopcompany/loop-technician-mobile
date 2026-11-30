@@ -115,6 +115,7 @@ i18n
     },
     lng: 'fa',
     fallbackLng: 'fa',
+    nsSeparator: false,
     interpolation: {
       escapeValue: false,
     },

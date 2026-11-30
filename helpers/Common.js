@@ -262,9 +262,11 @@ export const cleanText = (text) =>
     ?.replace(/\&quot;/g, "");
 
 export const showToastOrAlert = (message) => {
+  const text = String(message ?? '').trim();
+  if (!text) return;
   Platform.OS === "android"
-    ? ToastAndroid.show(message, ToastAndroid.SHORT)
-    : alert(message);
+    ? ToastAndroid.show(text, ToastAndroid.LONG)
+    : alert(text);
 };
 
 
@@ -317,12 +319,14 @@ export const showAlert = (title, message, buttons = [], t) => {
     }
   } else {
     // Native platform (iOS/Android)
+    const safeTitle = String(title ?? '');
+    const safeMessage = String(message ?? '');
     if (!buttons || buttons.length === 0) {
       // Add default "OK" button for simple alerts
-      const okText = t ? t("Ok") : "Ok";
-      Alert.alert(title, message, [{ text: okText, style: 'default' }]);
+      const okText = t ? t("Ok") : "باشه";
+      Alert.alert(safeTitle, safeMessage, [{ text: okText, style: 'default' }]);
     } else {
-      Alert.alert(title, message, buttons);
+      Alert.alert(safeTitle, safeMessage, buttons);
     }
   }
 };
