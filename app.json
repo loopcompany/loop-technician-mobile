@@ -3,7 +3,7 @@
     "name": "looptech",
     "slug": "looptech",
     "owner": "clpiran.com",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -29,7 +29,7 @@
           "apiKey": "AIzaSyAX7JR5HfsSwueJ4Kajk9NVwaIsQgOvd58"
         }
       },
-      "versionCode": 20261124,
+      "versionCode": 20261201,
       "googleServicesFile": "./google-services.json"
     },
     "web": {
