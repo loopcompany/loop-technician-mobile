@@ -819,13 +819,19 @@ export default function SignIn({ navigation, route }) {
 
             <View style={styles.regionContainer}>
               <Text style={[NewStyles.text10]}>{t("Region")} <Text style={styles.required}>*</Text> :</Text>
-              <TextInput
-                style={[NewStyles.textInput, NewStyles.text10, NewStyles.border10, fieldErrors.region && styles.inputError]}
-                value={formData.region}
-                keyboardType='number-pad'
-                onChangeText={(value) => updateField('region', value)}
-                placeholderTextColor={PLACEHOLDER_COLOR}
-              />
+              <View style={[NewStyles.textInput, NewStyles.border10, fieldErrors.region && styles.inputError]}>
+                <Picker
+                  selectedValue={String(formData.region ?? '')}
+                  onValueChange={(value) => updateField('region', value)}
+                  accessibilityLabel={t('Region')}
+                  style={{ color: themeColor0.bgColor(1) }}
+                >
+                  <Picker.Item label={t('Select...')} value="" />
+                  {Array.from({ length: 22 }, (_, index) => String(index + 1)).map((region) => (
+                    <Picker.Item key={region} label={region} value={region} />
+                  ))}
+                </Picker>
+              </View>
               <FieldError field="region" />
             </View>
 
@@ -1069,16 +1075,16 @@ export default function SignIn({ navigation, route }) {
       <View style={{ width: '100%', paddingHorizontal: '5%' }}>
 
         <View style={[NewStyles.row, {}]}>
-          <TouchableOpacity style={{ padding: 10 }}>
+          <TouchableOpacity
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: formData.acceptTerms }}
+            onPress={() => updateField('acceptTerms', !formData.acceptTerms)}
+            style={{ padding: 10 }}
+          >
             <Ionicons
-              name={formData?.acceptTerms ? 'checkbox' : 'square-outline'}
+              name={formData.acceptTerms ? 'checkbox' : 'square-outline'}
               size={24}
               color={themeColor0.bgColor(1)}
-              onPress={() => {
-                if(formData?.acceptTerms)updateField('acceptTerms',false);
-                else navigation.navigate('AboutScreen',{termsConsentKey:route?.key});
-
-              }}
             />
           </TouchableOpacity>
           <Text onPress={() => navigation.navigate('AboutScreen',{termsConsentKey:route?.key})} style={[NewStyles.title4, { flex: 1, padding: 5, textDecorationLine: 'underline' }]}> {t("By continuing, I accept Loop's Terms of Use and Privacy Policy.")} </Text>

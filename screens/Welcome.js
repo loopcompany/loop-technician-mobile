@@ -1,7 +1,9 @@
 import { playWithSoundOrMuted, unmuteOnFirstGesture } from '../utils/autoplayWithSound';
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, View, Text, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, Text, useWindowDimensions } from 'react-native';
 import { useDispatch } from 'react-redux';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useFooter } from '../contexts/FooterProvider';
@@ -15,6 +17,8 @@ import { setHashApp } from '../slices/hashAppSlice';
 
 export default function Welcome({ navigation }) {
   const dispatch = useDispatch();
+  const insets = useSafeAreaInsets();
+  const [logoMuted, setLogoMuted] = useState(false);
   const rootRef=useRef(null);
   const [soundBlocked,setSoundBlocked]=useState(false);
   const { showFooter, hideFooter } = useFooter();
@@ -33,6 +37,10 @@ export default function Welcome({ navigation }) {
     // صدای لوگوموشن واضح باشد؛ پخش‌کننده‌های دیگر سکت می‌شوند.
     p.audioMixingMode = 'doNotMix';
   });
+  const toggleLogoSound = () => {
+    player.muted = !player.muted;
+    setLogoMuted(player.muted);
+  };
 
   useEffect(() => {
     let active = true;
@@ -105,11 +113,32 @@ export default function Welcome({ navigation }) {
     start();return()=>{cancelled=true;clearTimeout(timer);unlock();};
   },[player]);
 
-  return <View ref={rootRef} style={styles.root}><VideoView player={player} style={styles.video}
-    nativeControls={false} contentFit={landscapeWeb ? 'contain' : 'cover'} />{soundBlocked && <View pointerEvents="none" style={styles.soundHint}><Text style={{color:"#fff",textAlign:"center"}}>برای پخش صدا صفحه را لمس کنید</Text></View>}</View>;
+  return (
+    <View ref={rootRef} style={styles.root}>
+      <VideoView player={player} style={styles.video} nativeControls={false} contentFit={landscapeWeb ? 'contain' : 'cover'} />
+      {Platform.OS === 'android' && !videoDone && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={logoMuted ? 'پخش صدای لوگوموشن' : 'قطع صدای لوگوموشن'}
+          onPress={toggleLogoSound}
+          style={[styles.logoSoundButton, { bottom: insets.bottom + 16 }]}
+        >
+          <Ionicons name={logoMuted ? 'volume-mute' : 'volume-high'} size={22} color="#fff" />
+        </Pressable>
+      )}
+      {soundBlocked && <View pointerEvents="none" style={styles.soundHint}><Text style={{color:"#fff",textAlign:"center"}}>برای پخش صدا صفحه را لمس کنید</Text></View>}
+    </View>
+  );
 }
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b0d11', overflow: 'hidden' },
+  logoSoundButton: {
+    position: 'absolute',
+    right: 24,
+    padding: 12,
+    backgroundColor: '#17334f',
+    borderRadius: 12,
+  },
   soundHint:{position:'absolute',bottom:30,left:20,right:20,padding:10,backgroundColor:'#17334f',borderRadius:10},
   video: { width: '100%', height: '100%' },
 });

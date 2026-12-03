@@ -34,6 +34,7 @@ export default function IndexScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedYear, setSelectedYear] = useState(null); // شروع با null
   const [chartData, setChartData] = useState([]);
+  const [reportUnavailable, setReportUnavailable] = useState(false);
   const { t, i18n } = useTranslation();
   const [yearlyData, setYearlyData] = useState({
     year: 1404,
@@ -74,6 +75,7 @@ export default function IndexScreen({ navigation }) {
           netIncome: Number(item.net_income),
         }));
 
+        setReportUnavailable(false);
         setChartData(formattedData);
         setYearlyData({
           year: Number(responseYear),
@@ -86,65 +88,16 @@ export default function IndexScreen({ navigation }) {
         });
         setSelectedYear(Number(responseYear));
       } else {
-
-        // استفاده از داده‌های موقت برای تست UI
-        useMockData();
+        setChartData([]);
+        setReportUnavailable(true);
       }
-    } catch (error) {
-      useMockData();
-
-      showAlert(
-        t('Notice'),
-        t('Real data is not available right now. Sample data is being shown.'),
-        [{ text: t('Ok') }]
-      );
+    } catch {
+      setChartData([]);
+      setReportUnavailable(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  };
-
-  // تابع برای استفاده از داده‌های موقت
-  const useMockData = () => {
-    const mockMonthlyData = [
-      { month_name: 'فروردین', total_income: 7000000, total_settlements: 2000000, net_income: 5000000 },
-      { month_name: 'اردیبهشت', total_income: 6500000, total_settlements: 2000000, net_income: 4500000 },
-      { month_name: 'خرداد', total_income: 8000000, total_settlements: 2000000, net_income: 6000000 },
-      { month_name: 'تیر', total_income: 9000000, total_settlements: 2000000, net_income: 7000000 },
-      { month_name: 'مرداد', total_income: 7500000, total_settlements: 2000000, net_income: 5500000 },
-      { month_name: 'شهریور', total_income: 10000000, total_settlements: 2000000, net_income: 8000000 },
-      { month_name: 'مهر', total_income: 8500000, total_settlements: 2000000, net_income: 6500000 },
-      { month_name: 'آبان', total_income: 9500000, total_settlements: 2000000, net_income: 7500000 },
-      { month_name: 'آذر', total_income: 6000000, total_settlements: 2000000, net_income: 4000000 },
-      { month_name: 'دی', total_income: 5000000, total_settlements: 2000000, net_income: 3000000 },
-      { month_name: 'بهمن', total_income: 7000000, total_settlements: 2000000, net_income: 5000000 },
-      { month_name: 'اسفند', total_income: 8000000, total_settlements: 2000000, net_income: 6000000 },
-    ];
-
-    const formattedData = mockMonthlyData.map((item, index) => ({
-      value: Number(item.net_income) / 1000000,
-      label: item.month_name.substring(0, 3),
-      frontColor: index % 2 === 0 ? themeColor7.bgColor(1) : themeColor0.bgColor(1),
-      spacing: 2,
-      labelWidth: 35,
-      labelTextStyle: { fontSize: 10 },
-      monthName: item.month_name,
-      totalIncome: Number(item.total_income),
-      totalSettlements: Number(item.total_settlements),
-      netIncome: Number(item.net_income),
-    }));
-
-    setChartData(formattedData);
-    setYearlyData({
-      year: 1404,
-      yearly_summary: {
-        total_income: 92000000,
-        total_settlements: 24000000,
-        net_income: 68000000,
-      },
-      current_wallet: 5000000,
-    });
-    setSelectedYear(1404);
   };
 
   useFocusEffect(
@@ -271,7 +224,7 @@ export default function IndexScreen({ navigation }) {
                 <Ionicons name="trending-up" size={24} color={themeColor7.bgColor(1)} />
                 <Text style={[NewStyles.text4, styles.summaryLabel]}>{t('Total income')}</Text>
                 <Text style={[NewStyles.title, styles.summaryValue]}>
-                  {formatPrice(yearlyData.yearly_summary.total_income)}
+                  {reportUnavailable ? '—' : formatPrice(yearlyData.yearly_summary.total_income)}
                 </Text>
               </View>
 
@@ -279,7 +232,7 @@ export default function IndexScreen({ navigation }) {
                 <Ionicons name="cash" size={24} color={themeColor0.bgColor(1)} />
                 <Text style={[NewStyles.text4, styles.summaryLabel]}>{t('Net income')}</Text>
                 <Text style={[NewStyles.title, styles.summaryValue]}>
-                  {formatPrice(yearlyData.yearly_summary.net_income)}
+                  {reportUnavailable ? '—' : formatPrice(yearlyData.yearly_summary.net_income)}
                 </Text>
               </View>
 
@@ -287,7 +240,7 @@ export default function IndexScreen({ navigation }) {
                 <Ionicons name="card" size={24} color={themeColor1.bgColor(1)} />
                 <Text style={[NewStyles.text4, styles.summaryLabel]}>{t('Settlements')}</Text>
                 <Text style={[NewStyles.title, styles.summaryValue]}>
-                  {formatPrice(yearlyData.yearly_summary.total_settlements)}
+                  {reportUnavailable ? '—' : formatPrice(yearlyData.yearly_summary.total_settlements)}
                 </Text>
               </View>
             </View>}
@@ -345,7 +298,7 @@ export default function IndexScreen({ navigation }) {
               <View style={styles.emptyChart}>
                 <Ionicons name="bar-chart-outline" size={60} color={themeColor10.bgColor(0.3)} />
                 <Text style={[NewStyles.text4, styles.emptyText]}>
-                  {t('No records to display!')}
+                  {reportUnavailable ? t('Error communicating with server', { defaultValue: 'خطا در دریافت اطلاعات مالی' }) : t('No records to display!')}
                 </Text>
               </View>
             )}
@@ -357,7 +310,7 @@ export default function IndexScreen({ navigation }) {
             <View style={styles.walletInfo}>
               <Text style={[NewStyles.text4, styles.walletLabel]}>{t('Wallet balance')}</Text>
               <Text style={[NewStyles.title, styles.walletValue]}>
-                {formatPrice(yearlyData.current_wallet)} {t('Tomans')}
+                {reportUnavailable ? '—' : formatPrice(yearlyData.current_wallet)} {t('Tomans')}
               </Text>
             </View>
           </View>

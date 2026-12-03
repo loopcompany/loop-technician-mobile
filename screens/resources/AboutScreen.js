@@ -30,7 +30,7 @@ export default function AboutScreen({navigation,route}) {
 
   useEffect(() => {
     loadTerms();
-  }, [isRefreshing]);
+  }, [isRefreshing, i18n.language]);
 
   const loadTerms = async () => {
     try {
@@ -107,12 +107,13 @@ export default function AboutScreen({navigation,route}) {
         }}
 
       />
-      {!!route?.params?.termsConsentKey && terms.length>0 && <TouchableOpacity accessibilityRole="button" onPress={()=>{navigation.dispatch({...CommonActions.setParams({termsAccepted:true}),source:route.params.termsConsentKey});navigation.goBack();}} style={{margin:12,padding:14,borderRadius:10,backgroundColor:themeColor0.bgColor(1)}}><Text style={{color:'#fff',textAlign:'center',fontWeight:'bold'}}>شرایط را خواندم و می‌پذیرم</Text></TouchableOpacity>}
+      {!!route?.params?.termsConsentKey && terms.length>0 && <TouchableOpacity accessibilityRole="button" onPress={()=>{navigation.dispatch({...CommonActions.setParams({termsAccepted:true}),source:route.params.termsConsentKey});navigation.goBack();}} style={{margin:12,padding:14,borderRadius:10,backgroundColor:themeColor0.bgColor(1)}}><Text style={[NewStyles.text10, styles.consentLabel]}>{t('شرایط را خواندم و می‌پذیرم')}</Text></TouchableOpacity>}
     </SafeAreaView>
   );
 }
 
 const createLocalStyles = (NewStyles) => StyleSheet.create({
+  consentLabel: { color: themeColor4.bgColor(1), textAlign: "center", fontWeight: "bold" },
   container: {
     flex: 1,
     backgroundColor: '#e0f0ff',

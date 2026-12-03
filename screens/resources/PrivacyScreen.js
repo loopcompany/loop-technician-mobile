@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function PrivacyScreen() {
   useRealtimeRefresh(["catalog"], () => loadPrivacies());
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [privacies, setPrivacies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -24,7 +24,7 @@ export default function PrivacyScreen() {
 
   useEffect(() => {
     loadPrivacies();
-  }, [isRefreshing]);
+  }, [isRefreshing, i18n.language]);
 
   const loadPrivacies = async () => {
     try {

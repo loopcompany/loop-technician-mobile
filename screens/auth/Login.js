@@ -1,3 +1,5 @@
+import { useFocusEffect } from '@react-navigation/native';
+import { useFooter } from '../../contexts/FooterProvider';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -29,6 +31,7 @@ import { showToastOrAlert, showAlert } from '../../helpers/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from "react-i18next";
 export default function Login() {
+  const { showFooter } = useFooter();
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -44,9 +47,12 @@ export default function Login() {
 
   useEffect(() => {
     console.log('✅ کامپوننت Login بارگذاری شد');
-    createNewCaptcha();
     loadSavedCredentials();
   }, []);
+
+  useFocusEffect(React.useCallback(() => {
+    createNewCaptcha();
+  }, []));
 
   async function loadSavedCredentials() {
     console.log('📂 بارگذاری اطلاعات ذخیره شده...');
@@ -85,7 +91,6 @@ export default function Login() {
   function createNewCaptcha() {
     console.log('🎨 ساخت کپچای جدید...');
     const code = generateCaptchaCode();
-    console.log('کد کپچای جدید:', code);
     const colors = [themeColor2.bgColor(1), themeColor6.bgColor(1), themeColor7.bgColor(1), themeColor9.bgColor(1), themeColor6.bgColor(1)];
     const meta = [];
     for (let i = 0; i < code.length; i++) {
@@ -172,6 +177,7 @@ export default function Login() {
 
         showToastOrAlert(t("Success"), result.message || t("Login was successful"));
 
+        showFooter();
         navigation.reset({
           index: 0,
           routes: [{ name: 'FolderScreen' }],

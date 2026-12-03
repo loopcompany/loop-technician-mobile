@@ -41,12 +41,14 @@ export const useFooter = () => {
 // Compact glass button that lives inside the dock. Windows 7 Aero is only the
 // visual mood here: a soft illumination on hover/press, and a brighter glass
 // fill + blue glow + underline when the item is active.
-function DockButton({ icon, image, label, active, onPress, lang }) {
+function DockButton({ icon, image, label, active, onPress, lang, isStart }) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       style={({ pressed }) => [
@@ -57,7 +59,7 @@ function DockButton({ icon, image, label, active, onPress, lang }) {
     >
       {active ? <View style={styles.activeGlow} pointerEvents="none" /> : null}
       {image ? (
-        <Image source={image} style={styles.dockBtnImage} />
+        <Image source={image} style={isStart ? styles.startButtonImage : styles.dockBtnImage} />
       ) : (
         <Ionicons
           name={icon}
@@ -154,7 +156,7 @@ const FooterMenuModal = memo(function FooterMenuModal({ visible, menuItems, user
               />
               <View style={styles.menuHandle} />
               <FlatList
-                style={{ flex: 1 }}
+                style={{ flexShrink: 1 }}
                 data={menuItems}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
@@ -436,7 +438,7 @@ const FooterRoot = memo(function FooterRoot({ isVisible }) {
 
   const navItems = useMemo(
     () => [
-      { key: 'menu', icon: 'grid-outline', label: 'منو', action: 'menu' },
+      { key: 'menu', image: require('../assets/images/start.png'), label: 'منو', action: 'menu' },
       { key: 'orders', icon: 'receipt-outline', label: 'سفارش‌ها', screen: 'OrderListScreen' },
       { key: 'call', icon: 'call-outline', label: 'تماس', action: 'call' },
       {
@@ -521,6 +523,7 @@ const FooterRoot = memo(function FooterRoot({ isVisible }) {
                       key={item.key}
                       icon={item.icon}
                       image={item.image}
+                      isStart={item.action === 'menu'}
                       label={t(item.label, { defaultValue: item.label })}
                       lang={lang}
                       active={isActive(item)}
@@ -711,6 +714,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 6,
   },
+  startButtonImage: { width: 34, height: 34, resizeMode: 'contain' },
   dockBtnImage: {
     width: 22,
     height: 22,
@@ -772,7 +776,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black.bgColor(0.3),
   },
   menuPanel: {
-    height: '65%',
     maxHeight: '72%',
     width: '78%',
     maxWidth: 380,

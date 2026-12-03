@@ -37,26 +37,26 @@ export default function FinancialReportScreen({ navigation }) {
     [i18n.language]
   );
   const styles = useMemo(() => createLocalStyles(NewStyles), [NewStyles]);
-  const [walletData, setWalletData] = useState({
-    wallet: 0,
-    total_settlements: 0,
-  });
+  const [walletData, setWalletData] = useState(null);
+  const [reportUnavailable, setReportUnavailable] = useState(false);
 
   // دریافت اطلاعات مالی از API
   const fetchFinancialData = async () => {
     try {
       const response = await validateToken();
 
-      if (response.success && response.data?.technician) {
-        const { wallet, total_settlements } = response.data.technician;
-        setWalletData({
-          wallet: Number(wallet) || 0,
-          total_settlements: Number(total_settlements) || 0,
-        });
+      const technician = response.success && response.data?.technician;
+      const wallet = Number(technician?.wallet);
+      const totalSettlements = Number(technician?.total_settlements);
+      if (!Number.isFinite(wallet) || !Number.isFinite(totalSettlements)) {
+        setReportUnavailable(true);
+        return;
       }
-    } catch (error) {
-      console.log('❌ خطا در دریافت اطلاعات مالی:', error);
-      showAlert(t('Error'), t('There was a problem fetching information.'));
+
+      setWalletData({ wallet, total_settlements: totalSettlements });
+      setReportUnavailable(false);
+    } catch {
+      setReportUnavailable(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -75,15 +75,13 @@ export default function FinancialReportScreen({ navigation }) {
   };
 
   // محاسبه کل دریافتی
-  const getTotalEarnings = () => {
-    return walletData.wallet + walletData.total_settlements;
-  };
+  const totalEarnings = walletData ? walletData.wallet + walletData.total_settlements : null;
 
   // محاسبه درصد تسویه
   const getSettlementPercentage = () => {
-    const total = getTotalEarnings();
-    if (total === 0) return 0;
-    return Math.round((walletData.total_settlements / total) * 100);
+    if (totalEarnings == null) return '—';
+    if (!totalEarnings) return '0%';
+    return `${Math.round((walletData.total_settlements / totalEarnings) * 100)}%`;
   };
 
   const handleReportError = () => {
@@ -160,6 +158,12 @@ export default function FinancialReportScreen({ navigation }) {
           }
         >
 
+          {reportUnavailable && (
+            <Text accessibilityRole="alert" style={NewStyles.text4}>
+              {t('There was a problem fetching information.')}
+            </Text>
+          )}
+
           {/* کارت موجودی کیف پول */}
           <View style={[styles.card, styles.walletCard]}>
             <View style={styles.cardHeader}>
@@ -167,7 +171,7 @@ export default function FinancialReportScreen({ navigation }) {
               <Text style={[NewStyles.title, styles.cardTitle]}>{t('Current balance')}</Text>
             </View>
             <Text style={[styles.amountLarge, { color: themeColor7.bgColor(1) }]}>
-              {formatPrice(walletData.wallet)} {t('Toman')}
+              {walletData ? `${formatPrice(walletData.wallet)} ${t('Toman')}` : '—'}
             </Text>
             <Text style={[NewStyles.text4, styles.cardSubtitle]}>
               {t('Available for withdrawal')}
@@ -181,7 +185,7 @@ export default function FinancialReportScreen({ navigation }) {
               <Text style={[NewStyles.title, styles.cardTitle]}>{t('Total settlements')}</Text>
             </View>
             <Text style={[styles.amountLarge, { color: themeColor0.bgColor(1) }]}>
-              {formatPrice(walletData.total_settlements)} {t('Toman')}
+              {walletData ? `${formatPrice(walletData.total_settlements)} ${t('Toman')}` : '—'}
             </Text>
             <Text style={[NewStyles.text4, styles.cardSubtitle]}>
               {t('Total amount received from the system')}
@@ -199,7 +203,7 @@ export default function FinancialReportScreen({ navigation }) {
                 <Ionicons name="trending-up" size={28} color={themeColor7.bgColor(1)} />
                 <Text style={[NewStyles.text4, styles.statLabel]}>{t('Total earnings (Toman)')}</Text>
                 <Text style={[NewStyles.title, styles.statValue]}>
-                  {formatPrice(getTotalEarnings())}
+                  {totalEarnings == null ? '—' : formatPrice(totalEarnings)}
                 </Text>
               </View>
 
@@ -207,7 +211,7 @@ export default function FinancialReportScreen({ navigation }) {
                 <Ionicons name="pie-chart" size={28} color={themeColor1.bgColor(1)} />
                 <Text style={[NewStyles.text4, styles.statLabel]}>{t('Settlement percentage')}</Text>
                 <Text style={[NewStyles.title, styles.statValue]}>
-                  {getSettlementPercentage()}%
+                  {getSettlementPercentage()}
                 </Text>
               </View>
             </View>

@@ -29,7 +29,7 @@ export default function LearnMoreScreen() {
 
   useEffect(() => {
     loadFaqs();
-  }, [isRefreshing]);
+  }, [isRefreshing, i18n.language]);
 
   const loadFaqs = async () => {
     try {

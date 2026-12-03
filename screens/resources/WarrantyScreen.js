@@ -28,7 +28,7 @@ export default function WarrantyScreen() {
 
   useEffect(() => {
     loadWarranties();
-  }, [isRefreshing]);
+  }, [isRefreshing, i18n.language]);
 
   const loadWarranties = async () => {
     try {
